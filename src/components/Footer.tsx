@@ -2,7 +2,8 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export const Footer: React.FC = () => {
-  const { navigateTo } = useApp();
+  const { navigateTo, homepageContent } = useApp();
+  const { footerContent, contactInfo } = homepageContent;
 
   const handleNavClick = (sectionId: string) => {
     navigateTo('/');
@@ -44,7 +45,7 @@ export const Footer: React.FC = () => {
               lineHeight: '1.8',
               maxWidth: '320px'
             }}>
-              A premium, luxury fragrance boutique focused on designing signature oud collections and bespoke perfumes that define presence, elegance, and identity.
+              {footerContent.aboutText}
             </p>
           </div>
 
@@ -100,13 +101,13 @@ export const Footer: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem', color: 'rgba(252, 252, 250, 0.65)', lineHeight: '1.6' }}>
               <p>
                 <strong style={{ color: '#FCFCFA' }}>Boutique Address:</strong><br />
-                12 Rue de la Paix, Paris, France
+                {contactInfo.address}
               </p>
               <p>
-                <strong style={{ color: '#FCFCFA' }}>Email:</strong> concierge@nexoreshaseran.com
+                <strong style={{ color: '#FCFCFA' }}>Email:</strong> {contactInfo.email}
               </p>
               <p>
-                <strong style={{ color: '#FCFCFA' }}>WhatsApp Concierge:</strong> +33 1 42 68 53 00
+                <strong style={{ color: '#FCFCFA' }}>WhatsApp Concierge:</strong> {contactInfo.phone}
               </p>
             </div>
           </div>

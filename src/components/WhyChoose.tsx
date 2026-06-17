@@ -1,29 +1,23 @@
 import React from 'react';
 import { Sparkles, Clock, Gift, Globe } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 export const WhyChoose: React.FC = () => {
-  const usps = [
-    {
-      icon: <Sparkles size={28} strokeWidth={1} />,
-      title: "Premium Ingredients",
-      description: "We source rare, natural raw materials worldwide—from Cambodian Oud wood to Bulgarian damask rose essences."
-    },
-    {
-      icon: <Clock size={28} strokeWidth={1} />,
-      title: "Long Lasting Performance",
-      description: "With high oil concentrations (Extrait de Parfum), our scents linger elegantly on skin for over 12 hours."
-    },
-    {
-      icon: <Gift size={28} strokeWidth={1} />,
-      title: "Luxury Packaging",
-      description: "Each bottle rests inside a hand-crafted soft-linen box lined with silk fabric, secured by wax seals."
-    },
-    {
-      icon: <Globe size={28} strokeWidth={1} />,
-      title: "Worldwide Delivery",
-      description: "Our secure temperature-controlled white-glove shipping delivers your fragrances anywhere globally."
-    }
+  const { homepageContent } = useApp();
+  const { tagline, title, description, cards } = homepageContent.whyChoose;
+
+  const icons = [
+    <Sparkles size={28} strokeWidth={1} />,
+    <Clock size={28} strokeWidth={1} />,
+    <Gift size={28} strokeWidth={1} />,
+    <Globe size={28} strokeWidth={1} />
   ];
+
+  const usps = cards.map((card, idx) => ({
+    icon: icons[idx % icons.length],
+    title: card.title,
+    description: card.description
+  }));
 
   return (
     <section 
@@ -50,7 +44,7 @@ export const WhyChoose: React.FC = () => {
             textTransform: 'uppercase',
             fontWeight: 600
           }}>
-            THE SERAN DIFFERENCE
+            {tagline}
           </span>
           <h2 style={{
             fontFamily: 'var(--font-serif)',
@@ -59,7 +53,7 @@ export const WhyChoose: React.FC = () => {
             textTransform: 'uppercase',
             letterSpacing: '0.05em'
           }}>
-            Why Choose Seran
+            {title}
           </h2>
           <p style={{
             fontSize: '0.95rem',
@@ -67,7 +61,7 @@ export const WhyChoose: React.FC = () => {
             maxWidth: '500px',
             lineHeight: '1.6'
           }}>
-            Crafting presence and luxury through rigorous artisanal standards.
+            {description}
           </p>
         </div>
 

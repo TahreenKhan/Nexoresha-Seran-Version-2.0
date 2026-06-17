@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Star } from 'lucide-react';
+import { Star, Pin } from 'lucide-react';
 
 export const Reviews: React.FC = () => {
-  const { reviews, addReview } = useApp();
+  const { reviews, addReview, homepageContent } = useApp();
   const [name, setName] = useState('');
   const [rating, setRating] = useState(5);
   const [text, setText] = useState('');
@@ -54,7 +54,7 @@ export const Reviews: React.FC = () => {
             textTransform: 'uppercase',
             fontWeight: 600
           }}>
-            TESTIMONIALS
+            {homepageContent.reviewsHeader.tagline}
           </span>
           <h2 style={{
             fontFamily: 'var(--font-serif)',
@@ -63,7 +63,7 @@ export const Reviews: React.FC = () => {
             textTransform: 'uppercase',
             letterSpacing: '0.05em'
           }}>
-            What Our Customers Say
+            {homepageContent.reviewsHeader.title}
           </h2>
           <p style={{
             fontSize: '0.95rem',
@@ -71,7 +71,7 @@ export const Reviews: React.FC = () => {
             maxWidth: '500px',
             lineHeight: '1.6'
           }}>
-            Read authentic reviews from our distinguished collectors around the globe.
+            {homepageContent.reviewsHeader.description}
           </p>
         </div>
 
@@ -85,12 +85,19 @@ export const Reviews: React.FC = () => {
           }}
           className="reviews-grid"
         >
-          {reviews.map((rev) => (
+          {reviews
+            .filter((r) => r.status === 'approved')
+            .sort((a, b) => {
+              if (a.isPinned && !b.isPinned) return -1;
+              if (!a.isPinned && b.isPinned) return 1;
+              return new Date(b.date).getTime() - new Date(a.date).getTime();
+            })
+            .map((rev) => (
             <div
               key={rev.id}
               style={{
                 backgroundColor: '#323232', // Review Card Background
-                border: '1px solid rgba(255, 255, 255, 0.05)',
+                border: rev.isPinned ? '1px solid #A67C52' : '1px solid rgba(255, 255, 255, 0.05)',
                 padding: '2.5rem',
                 display: 'flex',
                 flexDirection: 'column',
@@ -101,6 +108,25 @@ export const Reviews: React.FC = () => {
               }}
               className="review-card-dark"
             >
+              {rev.isPinned && (
+                <div style={{
+                  position: 'absolute',
+                  top: '1.5rem',
+                  right: '1.5rem',
+                  color: '#A67C52',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.25rem',
+                  fontSize: '0.65rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase'
+                }}>
+                  <Pin size={10} style={{ transform: 'rotate(45deg)' }} />
+                  <span>PINNED</span>
+                </div>
+              )}
+
               {/* Star Rating */}
               <div style={{ display: 'flex', gap: '0.25rem', color: '#A67C52' }}>
                 {Array.from({ length: 5 }).map((_, i) => (

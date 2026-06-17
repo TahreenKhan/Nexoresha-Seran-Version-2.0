@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { PERFUMES } from '../data/perfumes';
 import type { Perfume } from '../data/perfumes';
 import { ProductCard } from '../components/ProductCard';
 import { SlidersHorizontal, Search, RotateCcw } from 'lucide-react';
@@ -12,7 +11,7 @@ interface ProductsProps {
 type SortOption = 'Latest' | 'PriceLowToHigh' | 'PriceHighToLow' | 'BestSellers';
 
 export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
-  const { searchQuery, setSearchQuery } = useApp();
+  const { searchQuery, setSearchQuery, products, collections } = useApp();
   
   // Load initial category if redirected from home page Categories click
   const [selectedCategory, setSelectedCategory] = useState<string>(() => {
@@ -57,7 +56,10 @@ export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
   };
 
   // Filter & Sort Logic
-  const filteredPerfumes = PERFUMES.filter(perfume => {
+  const filteredPerfumes = products.filter(perfume => {
+    // 0. Hide if hidden
+    if (perfume.isHidden) return false;
+
     // 1. Category filter
     if (selectedCategory !== 'All' && perfume.category !== selectedCategory) {
       return false;
@@ -110,6 +112,8 @@ export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
     return (b.isLatest ? 1 : 0) - (a.isLatest ? 1 : 0);
   });
 
+  const activeCollection = collections.find(c => c.filterValue === selectedCategory);
+
   return (
     <div style={{
       backgroundColor: 'var(--bg-color)',
@@ -117,6 +121,46 @@ export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
       minHeight: '80vh'
     }} className="animate-fade-in">
       <div className="container">
+
+        {/* Collection Editorial Header */}
+        {selectedCategory !== 'All' && activeCollection && (
+          <div style={{
+            marginBottom: '4rem',
+            borderBottom: '1px solid var(--border-color)',
+            paddingBottom: '3rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1rem',
+            animation: 'fadeIn 0.5s ease'
+          }}>
+            <span style={{
+              fontSize: '0.8rem',
+              color: 'var(--accent-color)',
+              letterSpacing: '0.25em',
+              textTransform: 'uppercase',
+              fontWeight: 600
+            }}>
+              {activeCollection.tagline}
+            </span>
+            <h1 style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: '3rem',
+              color: 'var(--text-primary)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em'
+            }}>
+              {activeCollection.name}
+            </h1>
+            <p style={{
+              fontSize: '1rem',
+              color: 'var(--text-muted)',
+              maxWidth: '700px',
+              lineHeight: '1.8'
+            }}>
+              {activeCollection.description}
+            </p>
+          </div>
+        )}
         
         {/* Mobile Filter Toggles */}
         <div style={{

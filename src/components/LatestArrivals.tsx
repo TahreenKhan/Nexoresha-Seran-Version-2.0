@@ -1,14 +1,15 @@
 import React from 'react';
-import { PERFUMES } from '../data/perfumes';
 import type { Perfume } from '../data/perfumes';
 import { ProductCard } from './ProductCard';
+import { useApp } from '../context/AppContext';
 
 interface LatestArrivalsProps {
   onViewDetails: (perfume: Perfume) => void;
 }
 
 export const LatestArrivals: React.FC<LatestArrivalsProps> = ({ onViewDetails }) => {
-  const latestPerfumes = PERFUMES.filter(p => p.isLatest);
+  const { products } = useApp();
+  const latestPerfumes = products.filter(p => p.isLatest && !p.isHidden);
 
   return (
     <section 

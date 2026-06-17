@@ -5,6 +5,7 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { Home } from './pages/Home';
 import { Products } from './pages/Products';
+import { AdminDashboard } from './pages/AdminDashboard';
 import { ProductDetailsModal } from './components/ProductDetailsModal';
 import type { Perfume } from './data/perfumes';
 import './App.css';
@@ -24,7 +25,9 @@ const MainAppContent: React.FC = () => {
 
       {/* Main Page Area */}
       <div style={{ flex: 1 }}>
-        {currentRoute === '/products' ? (
+        {currentRoute === '/admin' ? (
+          <AdminDashboard />
+        ) : currentRoute === '/products' ? (
           <Products onViewDetails={setActivePerfume} />
         ) : (
           <Home onViewDetails={setActivePerfume} />

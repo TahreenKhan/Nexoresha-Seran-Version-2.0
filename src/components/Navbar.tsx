@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Search, ShoppingBag, User, Menu, X } from 'lucide-react';
+import { AdminLoginModal } from './AdminLoginModal';
+import { OrderTracking } from './OrderTracking';
+import { AnnouncementBar } from './AnnouncementBar';
 
 export const Navbar: React.FC = () => {
-  const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery } = useApp();
+  const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, isAdmin, logoutAdmin } = useApp();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isProfileOpen, setProfileOpen] = useState(false);
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const [isTrackingModalOpen, setTrackingModalOpen] = useState(false);
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -35,14 +40,16 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header style={{
-      position: 'sticky',
-      top: 0,
-      zIndex: 50,
-      backgroundColor: '#FCFCFA',
-      borderBottom: '1px solid #E2E2DD',
-      transition: 'all 0.3s ease'
-    }}>
+    <>
+      <AnnouncementBar />
+      <header style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
+        backgroundColor: '#FCFCFA',
+        borderBottom: '1px solid #E2E2DD',
+        transition: 'all 0.3s ease'
+      }}>
       <div className="container" style={{
         height: '80px',
         display: 'flex',
@@ -83,6 +90,7 @@ export const Navbar: React.FC = () => {
         {/* Center Desktop Links */}
         <nav className="desktop-nav" style={{
           display: 'flex',
+          alignItems: 'center',
           gap: '2.5rem'
         }}>
           <a 
@@ -226,21 +234,59 @@ export const Navbar: React.FC = () => {
           animation: 'fadeIn 0.2s ease'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <h4 style={{ fontFamily: 'var(--font-serif)' }}>MEMBER ACCESS</h4>
+            <h4 style={{ fontFamily: 'var(--font-serif)' }}>{isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}</h4>
             <button onClick={() => setProfileOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
               <X size={16} />
             </button>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-            Welcome back to the world of Nexoresha Seran.
+            {isAdmin 
+              ? 'Administrator session authenticated.' 
+              : 'Welcome back to the world of Nexoresha Seran.'}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <button className="btn-primary" style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} onClick={() => setProfileOpen(false)}>
-              SIGN IN
-            </button>
-            <button className="btn-secondary" style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} onClick={() => setProfileOpen(false)}>
-              CREATE ACCOUNT
-            </button>
+            {isAdmin ? (
+              <>
+                <button 
+                  className="btn-primary" 
+                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
+                  onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
+                >
+                  Admin Dashboard
+                </button>
+                <button 
+                  className="btn-secondary" 
+                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
+                  onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
+                >
+                  Settings
+                </button>
+                <button 
+                  className="btn-secondary" 
+                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem', borderColor: '#D32F2F', color: '#D32F2F' }} 
+                  onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                >
+                  LOGOUT
+                </button>
+              </>
+            ) : (
+              <>
+                <button 
+                  className="btn-primary" 
+                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
+                  onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
+                >
+                  LOGIN
+                </button>
+                <button 
+                  className="btn-secondary" 
+                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
+                  onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
+                >
+                  TRACK ORDER
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -261,6 +307,15 @@ export const Navbar: React.FC = () => {
           gap: '2rem',
           animation: 'fadeIn 0.3s ease'
         }}>
+          {isAdmin && (
+            <a 
+              href="#" 
+              onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); navigateTo('/admin'); }}
+              style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--accent-color)', fontFamily: 'var(--font-serif)', fontWeight: 600 }}
+            >
+              Admin Dashboard
+            </a>
+          )}
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); handleNavClick('hero'); }}
@@ -338,5 +393,8 @@ export const Navbar: React.FC = () => {
         }
       `}</style>
     </header>
+    <AdminLoginModal isOpen={isLoginModalOpen} onClose={() => setLoginModalOpen(false)} />
+    <OrderTracking isOpen={isTrackingModalOpen} onClose={() => setTrackingModalOpen(false)} />
+    </>
   );
 };

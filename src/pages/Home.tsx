@@ -1,5 +1,6 @@
 import React from 'react';
 import { Hero } from '../components/Hero';
+import { BrandStory } from '../components/BrandStory';
 import { Categories } from '../components/Categories';
 import { FeaturedCollection } from '../components/FeaturedCollection';
 import { LatestArrivals } from '../components/LatestArrivals';
@@ -16,6 +17,7 @@ export const Home: React.FC<HomeProps> = ({ onViewDetails }) => {
   return (
     <main className="animate-fade-in">
       <Hero />
+      <BrandStory />
       <Categories />
       <FeaturedCollection onViewDetails={onViewDetails} />
       <LatestArrivals onViewDetails={onViewDetails} />

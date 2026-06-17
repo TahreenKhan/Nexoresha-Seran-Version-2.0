@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { MessageSquare, Mail, MapPin, Clock } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 export const Contact: React.FC = () => {
+  const { homepageContent } = useApp();
+  const { contactInfo } = homepageContent;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -116,7 +119,7 @@ export const Contact: React.FC = () => {
                     WhatsApp Concierge
                   </h4>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    +33 1 42 68 53 00 (Immediate replies)
+                    {contactInfo.phone}
                   </p>
                 </div>
               </div>
@@ -131,7 +134,7 @@ export const Contact: React.FC = () => {
                     Direct Email
                   </h4>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    concierge@nexoreshaseran.com
+                    {contactInfo.email}
                   </p>
                 </div>
               </div>
@@ -145,9 +148,8 @@ export const Contact: React.FC = () => {
                   <h4 style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Boutique Location
                   </h4>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem', lineHeight: '1.5' }}>
-                    Nexoresha Seran Flagship,<br />
-                    12 Rue de la Paix, Paris, France 75002
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem', lineHeight: '1.5', whiteSpace: 'pre-line' }}>
+                    {contactInfo.address}
                   </p>
                 </div>
               </div>
@@ -161,9 +163,8 @@ export const Contact: React.FC = () => {
                   <h4 style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Working Hours
                   </h4>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    Monday – Saturday: 10:00 AM – 8:00 PM CET<br />
-                    Sunday: Closed / Appointments Only
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem', lineHeight: '1.5', whiteSpace: 'pre-line' }}>
+                    {contactInfo.hours}
                   </p>
                 </div>
               </div>

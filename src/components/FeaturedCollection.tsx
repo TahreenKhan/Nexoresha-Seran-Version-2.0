@@ -1,5 +1,4 @@
 import React from 'react';
-import { PERFUMES } from '../data/perfumes';
 import type { Perfume } from '../data/perfumes';
 import { ProductCard } from './ProductCard';
 import { useApp } from '../context/AppContext';
@@ -9,8 +8,8 @@ interface FeaturedCollectionProps {
 }
 
 export const FeaturedCollection: React.FC<FeaturedCollectionProps> = ({ onViewDetails }) => {
-  const { navigateTo } = useApp();
-  const featuredPerfumes = PERFUMES.filter(p => p.isFeatured);
+  const { navigateTo, products } = useApp();
+  const featuredPerfumes = products.filter(p => p.isFeatured && !p.isHidden);
 
   return (
     <section 
