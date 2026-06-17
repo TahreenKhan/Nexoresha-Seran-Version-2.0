@@ -1,0 +1,58 @@
+import React, { useState } from 'react';
+import { AppProvider, useApp } from './context/AppContext';
+import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { CartDrawer } from './components/CartDrawer';
+import { Home } from './pages/Home';
+import { Products } from './pages/Products';
+import { ProductDetailsModal } from './components/ProductDetailsModal';
+import type { Perfume } from './data/perfumes';
+import './App.css';
+
+const MainAppContent: React.FC = () => {
+  const { currentRoute } = useApp();
+  const [activePerfume, setActivePerfume] = useState<Perfume | null>(null);
+
+  return (
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      minHeight: '100vh',
+      backgroundColor: '#FCFCFA'
+    }}>
+      <Navbar />
+
+      {/* Main Page Area */}
+      <div style={{ flex: 1 }}>
+        {currentRoute === '/products' ? (
+          <Products onViewDetails={setActivePerfume} />
+        ) : (
+          <Home onViewDetails={setActivePerfume} />
+        )}
+      </div>
+
+      <Footer />
+
+      {/* Cart Slider Overlay */}
+      <CartDrawer />
+
+      {/* Inspect Item Details Modal Overlay */}
+      {activePerfume && (
+        <ProductDetailsModal 
+          perfume={activePerfume} 
+          onClose={() => setActivePerfume(null)} 
+        />
+      )}
+    </div>
+  );
+};
+
+function App() {
+  return (
+    <AppProvider>
+      <MainAppContent />
+    </AppProvider>
+  );
+}
+
+export default App;
