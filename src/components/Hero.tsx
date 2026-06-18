@@ -138,17 +138,17 @@ export const Hero: React.FC = () => {
           <button 
             onClick={() => navigateTo('/products')}
             className="hero-btn-primary"
-            style={{ minWidth: '200px' }}
+            style={{ minWidth: '220px' }}
           >
-            Shop Collection
+            Shop Collection <span className="btn-arrow">→</span>
           </button>
           
           <button 
             onClick={handleDiscoverClick}
             className="hero-btn-secondary"
-            style={{ minWidth: '200px' }}
+            style={{ minWidth: '220px' }}
           >
-            Discover Fragrances
+            Discover Fragrances <span className="btn-arrow">→</span>
           </button>
         </div>
       </div>
@@ -157,19 +157,53 @@ export const Hero: React.FC = () => {
         .hero-btn-primary, .hero-btn-secondary {
           background-color: #FCFCFA !important;
           color: #2D2D2D !important;
-          border: 1px solid #E2E2DD !important;
-          padding: 1rem 2.5rem !important;
+          border: 1.5px solid rgba(166, 124, 82, 0.8) !important;
+          padding: 1.1rem 2.2rem !important;
           font-size: 0.8rem !important;
           font-weight: 500 !important;
           text-transform: uppercase !important;
-          letter-spacing: 0.15em !important;
+          letter-spacing: 0.22em !important;
           cursor: pointer !important;
-          transition: all 0.4s ease !important;
+          border-radius: 16px !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          box-shadow: 0 4px 15px rgba(166, 124, 82, 0.05) !important;
+          transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1) !important;
         }
-        .hero-btn-primary:hover, .hero-btn-secondary:hover {
+
+        .hero-btn-secondary {
+          background-color: rgba(252, 252, 250, 0.85) !important;
+          border: 1.5px solid rgba(166, 124, 82, 0.45) !important;
+          box-shadow: 0 4px 15px rgba(166, 124, 82, 0.02) !important;
+        }
+
+        .hero-btn-primary:hover {
           color: #A67C52 !important;
-          border-color: #A67C52 !important;
-          transform: translateY(-2px) !important;
+          border-color: rgba(166, 124, 82, 1) !important;
+          transform: translateY(-4px) scale(1.02) !important;
+          box-shadow: 0 12px 30px rgba(166, 124, 82, 0.22), 0 0 15px rgba(197, 168, 128, 0.15), inset 0 0 10px rgba(197, 168, 128, 0.15) !important;
+        }
+
+        .hero-btn-secondary:hover {
+          color: #A67C52 !important;
+          border-color: rgba(166, 124, 82, 0.9) !important;
+          background-color: rgba(252, 252, 250, 0.98) !important;
+          transform: translateY(-4px) scale(1.02) !important;
+          box-shadow: 0 12px 30px rgba(166, 124, 82, 0.18), 0 0 15px rgba(197, 168, 128, 0.12), inset 0 0 10px rgba(197, 168, 128, 0.1) !important;
+        }
+
+        .btn-arrow {
+          margin-left: 8px;
+          display: inline-block;
+          font-family: system-ui, -apple-system, sans-serif;
+          font-weight: 300;
+          transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .hero-btn-primary:hover .btn-arrow,
+        .hero-btn-secondary:hover .btn-arrow {
+          transform: translateX(5px);
         }
       `}</style>
     </section>
