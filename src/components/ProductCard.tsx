@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import type { Perfume } from '../data/perfumes';
-import { Heart, ShoppingCart, Eye } from 'lucide-react';
+import { Heart, Eye, ShoppingBag } from 'lucide-react';
 
 interface ProductCardProps {
   perfume: Perfume;
@@ -12,9 +12,40 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
   const { addToCart, toggleWishlist, isInWishlist } = useApp();
   const [isHovered, setIsHovered] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const favorited = isInWishlist(perfume.id);
   const defaultSize = perfume.sizes[0] || 30;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    
+    // Relative coordinates
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Normalized [-0.5, 0.5]
+    const px = (x / rect.width) - 0.5;
+    const py = (y / rect.height) - 0.5;
+    
+    // Gentle tilt limit (7 degrees max)
+    const maxTilt = 7;
+    const rotateX = -py * maxTilt;
+    const rotateY = px * maxTilt;
+    
+    setTilt({ x: rotateX, y: rotateY });
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setTilt({ x: 0, y: 0 });
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -34,14 +65,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
 
   return (
     <div 
+      ref={cardRef}
       className="luxury-card"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       style={{
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        height: '100%'
+        height: '100%',
+        transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isHovered ? -10 : 0}px)`,
+        transition: isHovered 
+          ? 'transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease'
+          : 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease',
+        transformStyle: 'preserve-3d',
       }}
     >
       {/* Product Image Frame */}
@@ -56,7 +94,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
           alignItems: 'center',
           justifyContent: 'center',
           cursor: 'pointer',
-          borderBottom: '1px solid var(--border-color)'
+          borderBottom: '1px solid var(--border-color)',
+          transformStyle: 'preserve-3d'
         }}
         onClick={() => onViewDetails(perfume)}
       >
@@ -69,6 +108,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
             objectFit: 'cover'
           }}
         />
+
+        {/* Luxury Gold sweep overlay */}
+        <div className="gold-sweep-overlay" />
 
         {/* Wishlist Icon */}
         <button
@@ -100,66 +142,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
           <Heart size={18} fill={favorited ? 'var(--accent-color)' : 'none'} style={{ transition: 'transform 0.2s ease' }} />
         </button>
 
-        {/* Quick details overlay */}
-        {isHovered && (
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(45, 45, 45, 0.03)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '1rem',
-            animation: 'fadeIn 0.3s ease',
-            zIndex: 5
-          }}>
-            <button 
-              onClick={(e) => { e.stopPropagation(); onViewDetails(perfume); }}
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: 'none',
-                color: 'var(--text-primary)',
-                width: '45px',
-                height: '45px',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                boxShadow: 'var(--shadow-medium)',
-                transition: 'var(--transition-fast)'
-              }}
-              className="quick-action-btn"
-              title="View Details"
-            >
-              <Eye size={18} />
-            </button>
-            <button 
-              onClick={handleAddToCart}
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: 'none',
-                color: 'var(--text-primary)',
-                width: '45px',
-                height: '45px',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                boxShadow: 'var(--shadow-medium)',
-                transition: 'var(--transition-fast)'
-              }}
-              className="quick-action-btn"
-              title="Add to Cart"
-            >
-              <ShoppingCart size={18} />
-            </button>
-          </div>
-        )}
+        {/* Premium center action icons overlay */}
+        <div className="luxury-action-overlay">
+          <button 
+            onClick={(e) => { e.stopPropagation(); onViewDetails(perfume); }}
+            className="luxury-action-btn"
+            title="Quick View"
+          >
+            <Eye size={20} />
+          </button>
+          <button 
+            onClick={handleAddToCart}
+            className="luxury-action-btn"
+            title={adding ? "Added" : "Add to Cart"}
+            disabled={adding}
+          >
+            <ShoppingBag size={20} />
+          </button>
+        </div>
       </div>
 
       {/* Info Container */}
@@ -213,68 +213,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
           {perfume.description}
         </p>
 
-        {/* Pricing & Button Actions */}
+        {/* Pricing Actions (CTA buttons removed, keeping layout clean & editorial) */}
         <div style={{
           marginTop: 'auto',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem'
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderTop: '1px solid var(--border-color)',
+          paddingTop: '1rem'
         }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            borderTop: '1px solid var(--border-color)',
-            paddingTop: '1rem'
+          <span style={{
+            fontSize: '0.8rem',
+            color: 'var(--text-muted)'
           }}>
-            <span style={{
-              fontSize: '0.8rem',
-              color: 'var(--text-muted)'
-            }}>
-              From {defaultSize}ml
-            </span>
-            <span style={{
-              fontSize: '1.1rem',
-              fontWeight: 500,
-              color: 'var(--text-primary)',
-              fontFamily: 'var(--font-sans)'
-            }}>
-              ₹{perfume.price.toLocaleString('en-IN')}
-            </span>
-          </div>
-
-          <div style={{
-            display: 'flex',
-            gap: '0.5rem'
+            From {defaultSize}ml
+          </span>
+          <span style={{
+            fontSize: '1.1rem',
+            fontWeight: 500,
+            color: 'var(--text-primary)',
+            fontFamily: 'var(--font-sans)'
           }}>
-            <button 
-              onClick={() => onViewDetails(perfume)}
-              className="btn-secondary"
-              style={{
-                flex: 1,
-                fontSize: '0.7rem',
-                padding: '0.75rem 1rem',
-                letterSpacing: '0.1em'
-              }}
-            >
-              Details
-            </button>
-            <button 
-              onClick={handleAddToCart}
-              className="btn-primary"
-              style={{
-                flex: 1.5,
-                fontSize: '0.7rem',
-                padding: '0.75rem 1rem',
-                letterSpacing: '0.1em',
-                backgroundColor: adding ? 'var(--text-primary)' : 'var(--accent-color)',
-                borderColor: adding ? 'var(--text-primary)' : 'var(--accent-color)'
-              }}
-              disabled={adding}
-            >
-              {adding ? 'Added' : 'Add to Cart'}
-            </button>
-          </div>
+            ₹{perfume.price.toLocaleString('en-IN')}
+          </span>
         </div>
       </div>
 
@@ -285,11 +246,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
         }
         .wishlist-btn:hover svg {
           transform: scale(1.1);
-        }
-        .quick-action-btn:hover {
-          background-color: var(--accent-color) !important;
-          color: #FFFFFF !important;
-          transform: translateY(-3px);
         }
       `}</style>
     </div>
