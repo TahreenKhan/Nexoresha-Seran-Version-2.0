@@ -5,6 +5,8 @@ import { AdminLoginModal } from './AdminLoginModal';
 import { OrderTracking } from './OrderTracking';
 import { AnnouncementBar } from './AnnouncementBar';
 
+
+
 export const Navbar: React.FC = () => {
   const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, isAdmin, logoutAdmin } = useApp();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -12,6 +14,19 @@ export const Navbar: React.FC = () => {
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isTrackingModalOpen, setTrackingModalOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -46,9 +61,12 @@ export const Navbar: React.FC = () => {
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        backgroundColor: '#FCFCFA',
+        backgroundColor: isScrolled ? 'rgba(252, 252, 250, 0.92)' : 'rgba(252, 252, 250, 0.75)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
         borderBottom: '1px solid #E2E2DD',
-        transition: 'all 0.3s ease'
+        boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.03)' : 'none',
+        transition: 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)'
       }}>
       <div className="container" style={{
         height: '80px',
@@ -71,11 +89,14 @@ export const Navbar: React.FC = () => {
           {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        {/* Logo */}
+        {/* Logo & Brand Name */}
         <a 
           href="/" 
           onClick={(e) => { e.preventDefault(); handleNavClick('hero'); }}
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
             fontFamily: 'var(--font-serif)',
             fontSize: '1.25rem',
             letterSpacing: '0.2em',
@@ -83,8 +104,20 @@ export const Navbar: React.FC = () => {
             color: '#2D2D2D',
             fontWeight: 400
           }}
+          className="brand-logo-container"
         >
-          NEXORESHA SERAN
+          <img 
+            src="/favicon.ico" 
+            alt="Nexoresha Seran Logo" 
+            style={{ 
+              height: '34px', 
+              width: 'auto', 
+              display: 'block', 
+              objectFit: 'contain' 
+            }} 
+            className="brand-logo-img"
+          />
+          <span className="brand-text">NEXORESHA SERAN</span>
         </a>
 
         {/* Center Desktop Links */}
@@ -138,7 +171,7 @@ export const Navbar: React.FC = () => {
         }}>
           <button 
             onClick={() => setSearchOpen(!isSearchOpen)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2D2D2D' }}
+            className="nav-icon-btn"
             title="Search"
           >
             <Search size={20} />
@@ -146,21 +179,16 @@ export const Navbar: React.FC = () => {
           
           <button 
             onClick={() => setCartOpen(true)}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              cursor: 'pointer', 
-              color: '#2D2D2D',
-              position: 'relative'
-            }}
+            className="nav-icon-btn"
+            style={{ position: 'relative' }}
             title="Cart"
           >
             <ShoppingBag size={20} />
             {cartCount > 0 && (
               <span style={{
                 position: 'absolute',
-                top: '-8px',
-                right: '-8px',
+                top: '-4px',
+                right: '-4px',
                 backgroundColor: 'var(--accent-color)',
                 color: '#FFFFFF',
                 fontSize: '0.65rem',
@@ -180,7 +208,7 @@ export const Navbar: React.FC = () => {
 
           <button 
             onClick={() => setProfileOpen(!isProfileOpen)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2D2D2D' }}
+            className="nav-icon-btn"
             title="Profile"
           >
             <User size={20} />
@@ -354,7 +382,7 @@ export const Navbar: React.FC = () => {
         </div>
       )}
 
-      {/* Inline styles for Navbar links hover */}
+      {/* Inline styles for Navbar links hover, scroll effects, and responsiveness */}
       <style>{`
         .nav-link {
           font-size: 0.8rem;
@@ -363,25 +391,43 @@ export const Navbar: React.FC = () => {
           letter-spacing: 0.15em;
           text-decoration: none;
           color: var(--text-muted);
-          transition: var(--transition-medium);
+          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
           position: relative;
           padding: 0.25rem 0;
         }
         .nav-link:hover, .nav-link.active {
-          color: var(--text-primary);
+          color: var(--accent-color) !important;
         }
         .nav-link::after {
           content: '';
           position: absolute;
           bottom: 0;
-          left: 0;
+          left: 50%;
+          transform: translateX(-50%);
           width: 0;
           height: 1px;
           background-color: var(--accent-color);
-          transition: var(--transition-medium);
+          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .nav-link:hover::after, .nav-link.active::after {
           width: 100%;
+        }
+        .nav-icon-btn {
+          background: none !important;
+          border: none !important;
+          cursor: pointer !important;
+          color: #2D2D2D !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+          padding: 6px !important;
+          border-radius: 50% !important;
+        }
+        .nav-icon-btn:hover {
+          color: var(--accent-color) !important;
+          transform: scale(1.12) !important;
+          filter: drop-shadow(0 0 4px rgba(166, 124, 82, 0.35)) !important;
         }
         @media (max-width: 768px) {
           .desktop-nav {
@@ -389,6 +435,22 @@ export const Navbar: React.FC = () => {
           }
           .mobile-toggle-btn {
             display: block !important;
+          }
+          .brand-text {
+            font-size: 1rem !important;
+            letter-spacing: 0.1em !important;
+          }
+          .brand-logo-img {
+            height: 28px !important;
+          }
+        }
+        @media (max-width: 420px) {
+          .brand-text {
+            font-size: 0.82rem !important;
+            letter-spacing: 0.08em !important;
+          }
+          .brand-logo-container {
+            gap: 8px !important;
           }
         }
       `}</style>
