@@ -240,6 +240,8 @@ label {
   position: relative;
   transform-style: preserve-3d;
   backface-visibility: hidden;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
 }
 
 .hover-zoom img {
@@ -255,15 +257,17 @@ label {
 
 .luxury-card {
   background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(180, 138, 90, 0.12);
   box-shadow: var(--shadow-subtle);
+  border-radius: 16px;
+  overflow: hidden;
   transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   transform-style: preserve-3d;
 }
 
 .luxury-card:hover {
-  border-color: rgba(180, 138, 90, 0.35);
-  box-shadow: 0 20px 40px rgba(47, 41, 35, 0.06), 0 0 20px rgba(180, 138, 90, 0.18);
+  border-color: rgba(180, 138, 90, 0.25);
+  box-shadow: 0 20px 50px rgba(47, 41, 35, 0.10);
 }
 
 /* Luxury Light Effect (Gold Sweep) */

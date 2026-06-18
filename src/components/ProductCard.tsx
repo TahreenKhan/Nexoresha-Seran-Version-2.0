@@ -13,6 +13,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
   const [isHovered, setIsHovered] = useState(false);
   const [adding, setAdding] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
 
   const favorited = isInWishlist(perfume.id);
@@ -22,16 +23,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     
-    // Relative coordinates
+    // Relative coordinates of cursor inside the card
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    
+    setMousePos({ x, y });
     
     // Normalized [-0.5, 0.5]
     const px = (x / rect.width) - 0.5;
     const py = (y / rect.height) - 0.5;
     
-    // Gentle tilt limit (7 degrees max)
-    const maxTilt = 7;
+    // Subtle luxury tilt limit (6 degrees max)
+    const maxTilt = 6;
     const rotateX = -py * maxTilt;
     const rotateY = px * maxTilt;
     
@@ -63,6 +66,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
     setTimeout(() => setAdding(false), 800);
   };
 
+  // Dynamic warm ivory & champagne moving light reflection
+  const reflectionStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    pointerEvents: 'none',
+    zIndex: 3,
+    opacity: isHovered ? 1 : 0,
+    transition: 'opacity 0.5s ease',
+    background: `radial-gradient(circle at ${mousePos.x}px ${mousePos.y}px, rgba(255, 255, 255, 0.18) 0%, rgba(244, 233, 215, 0.08) 35%, rgba(255, 255, 255, 0) 70%)`
+  };
+
   return (
     <div 
       ref={cardRef}
@@ -75,7 +92,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
         flexDirection: 'column',
         position: 'relative',
         height: '100%',
-        transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isHovered ? -10 : 0}px)`,
+        transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isHovered ? -8 : 0}px) scale(${isHovered ? 1.015 : 1})`,
         transition: isHovered 
           ? 'transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease'
           : 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease',
@@ -111,6 +128,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
 
         {/* Luxury Gold sweep overlay */}
         <div className="gold-sweep-overlay" />
+
+        {/* Dynamic cursor-following light reflection */}
+        <div style={reflectionStyle} />
 
         {/* Wishlist Icon */}
         <button
