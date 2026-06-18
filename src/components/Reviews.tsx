@@ -33,8 +33,8 @@ export const Reviews: React.FC = () => {
       id="reviews" 
       style={{
         padding: '7.5rem 0',
-        backgroundColor: '#252525', // Premium Dark Background
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
+        backgroundColor: '#E9DFD0',
+        borderBottom: '1px solid var(--border-color)'
       }}
     >
       <div className="container">
@@ -49,7 +49,7 @@ export const Reviews: React.FC = () => {
         }}>
           <span style={{
             fontSize: '0.8rem',
-            color: '#A67C52', // Accent color
+            color: 'var(--accent-color)',
             letterSpacing: '0.25em',
             textTransform: 'uppercase',
             fontWeight: 600
@@ -59,7 +59,7 @@ export const Reviews: React.FC = () => {
           <h2 style={{
             fontFamily: 'var(--font-serif)',
             fontSize: '2.5rem',
-            color: '#FCFCFA', // Light heading
+            color: 'var(--text-primary)',
             textTransform: 'uppercase',
             letterSpacing: '0.05em'
           }}>
@@ -67,7 +67,7 @@ export const Reviews: React.FC = () => {
           </h2>
           <p style={{
             fontSize: '0.95rem',
-            color: 'rgba(252, 252, 250, 0.75)', // Light muted text
+            color: 'var(--text-muted)',
             maxWidth: '500px',
             lineHeight: '1.6'
           }}>
@@ -96,24 +96,24 @@ export const Reviews: React.FC = () => {
             <div
               key={rev.id}
               style={{
-                backgroundColor: '#323232', // Review Card Background
-                border: rev.isPinned ? '1px solid #A67C52' : '1px solid rgba(255, 255, 255, 0.05)',
+                backgroundColor: 'var(--card-bg)',
+                border: rev.isPinned ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
                 padding: '2.5rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.25rem',
-                transition: 'all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
                 position: 'relative',
-                boxShadow: '0 15px 35px rgba(0, 0, 0, 0.2)' // Elegant depth and shadows
+                boxShadow: 'var(--shadow-subtle)'
               }}
-              className="review-card-dark"
+              className="review-card-light"
             >
               {rev.isPinned && (
                 <div style={{
                   position: 'absolute',
                   top: '1.5rem',
                   right: '1.5rem',
-                  color: '#A67C52',
+                  color: 'var(--accent-color)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.25rem',
@@ -128,12 +128,12 @@ export const Reviews: React.FC = () => {
               )}
 
               {/* Star Rating */}
-              <div style={{ display: 'flex', gap: '0.25rem', color: '#A67C52' }}>
+              <div style={{ display: 'flex', gap: '0.25rem', color: 'var(--accent-color)' }} className="review-stars-wrap">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star 
                     key={i} 
                     size={16} 
-                    fill={i < rev.rating ? '#A67C52' : 'none'} 
+                    fill={i < rev.rating ? 'var(--accent-color)' : 'none'} 
                     strokeWidth={1.5}
                   />
                 ))}
@@ -142,7 +142,7 @@ export const Reviews: React.FC = () => {
               {/* Review Text */}
               <p style={{
                 fontSize: '0.9rem',
-                color: 'rgba(252, 252, 250, 0.8)', // Review body
+                color: 'var(--text-muted)',
                 lineHeight: '1.8',
                 fontStyle: 'italic'
               }}>
@@ -152,7 +152,7 @@ export const Reviews: React.FC = () => {
               {/* Client metadata */}
               <div style={{
                 marginTop: 'auto',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid var(--border-color)',
                 paddingTop: '1rem',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -161,13 +161,13 @@ export const Reviews: React.FC = () => {
                 <span style={{
                   fontSize: '0.85rem',
                   fontWeight: 600,
-                  color: '#FCFCFA' // Client Name
+                  color: 'var(--text-primary)'
                 }}>
                   {rev.name}
                 </span>
                 <span style={{
                   fontSize: '0.75rem',
-                  color: 'rgba(252, 252, 250, 0.5)'
+                  color: 'var(--text-muted)'
                 }}>
                   {rev.date}
                 </span>
@@ -181,10 +181,10 @@ export const Reviews: React.FC = () => {
           style={{
             maxWidth: '650px',
             margin: '0 auto',
-            backgroundColor: '#323232', // Matches card theme background
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            backgroundColor: 'var(--card-bg)',
+            border: '1px solid var(--border-color)',
             padding: '3.5rem 3rem',
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.3)'
+            boxShadow: 'var(--shadow-medium)'
           }}
           className="review-form-box"
         >
@@ -192,7 +192,7 @@ export const Reviews: React.FC = () => {
             <h3 style={{
               fontFamily: 'var(--font-serif)',
               fontSize: '1.6rem',
-              color: '#FCFCFA',
+              color: 'var(--text-primary)',
               textTransform: 'uppercase',
               letterSpacing: '0.05em'
             }}>
@@ -200,7 +200,7 @@ export const Reviews: React.FC = () => {
             </h3>
             <p style={{
               fontSize: '0.85rem',
-              color: 'rgba(252, 252, 250, 0.75)',
+              color: 'var(--text-muted)',
               marginTop: '0.5rem'
             }}>
               Your feedback helps us continue crafting premium, unforgettable products.
@@ -210,7 +210,7 @@ export const Reviews: React.FC = () => {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {/* Input Name */}
             <div>
-              <label htmlFor="rev-name" style={{ color: 'rgba(252, 252, 250, 0.65)' }}>Full Name</label>
+              <label htmlFor="rev-name" style={{ color: 'var(--text-muted)' }}>Full Name</label>
               <input 
                 id="rev-name"
                 type="text" 
@@ -219,9 +219,9 @@ export const Reviews: React.FC = () => {
                 onChange={(e) => setName(e.target.value)}
                 style={{ 
                   width: '100%', 
-                  backgroundColor: '#252525', 
-                  color: '#FCFCFA',
-                  border: '1px solid rgba(255, 255, 255, 0.1)'
+                  backgroundColor: '#FFFFFF', 
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-color)'
                 }}
                 required
               />
@@ -229,7 +229,7 @@ export const Reviews: React.FC = () => {
 
             {/* Rating Star Selection */}
             <div>
-              <label style={{ color: 'rgba(252, 252, 250, 0.65)' }}>Select Rating</label>
+              <label style={{ color: 'var(--text-muted)' }}>Select Rating</label>
               <div style={{ display: 'flex', gap: '0.5rem', margin: '0.5rem 0' }}>
                 {Array.from({ length: 5 }).map((_, i) => {
                   const starVal = i + 1;
@@ -244,13 +244,13 @@ export const Reviews: React.FC = () => {
                         background: 'none',
                         border: 'none',
                         cursor: 'pointer',
-                        color: '#A67C52',
+                        color: 'var(--accent-color)',
                         padding: '0.25rem'
                       }}
                     >
                       <Star 
                         size={24}
-                        fill={(hoverRating !== null ? starVal <= hoverRating : starVal <= rating) ? '#A67C52' : 'none'}
+                        fill={(hoverRating !== null ? starVal <= hoverRating : starVal <= rating) ? 'var(--accent-color)' : 'none'}
                         strokeWidth={1.5}
                       />
                     </button>
@@ -261,7 +261,7 @@ export const Reviews: React.FC = () => {
 
             {/* Review Text */}
             <div>
-              <label htmlFor="rev-text" style={{ color: 'rgba(252, 252, 250, 0.65)' }}>Your Review</label>
+              <label htmlFor="rev-text" style={{ color: 'var(--text-muted)' }}>Your Review</label>
               <textarea 
                 id="rev-text"
                 rows={4}
@@ -270,9 +270,9 @@ export const Reviews: React.FC = () => {
                 onChange={(e) => setText(e.target.value)}
                 style={{ 
                   width: '100%', 
-                  backgroundColor: '#252525', 
-                  color: '#FCFCFA',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: '#FFFFFF', 
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-color)',
                   resize: 'vertical' 
                 }}
                 required
@@ -282,12 +282,12 @@ export const Reviews: React.FC = () => {
             {/* Submission alert */}
             {submitted && (
               <div style={{
-                color: '#A67C52',
-                backgroundColor: 'rgba(166, 124, 82, 0.1)',
+                color: 'var(--accent-color)',
+                backgroundColor: 'rgba(180, 138, 90, 0.08)',
                 padding: '1rem',
                 fontSize: '0.85rem',
                 textAlign: 'center',
-                border: '1px solid rgba(166, 124, 82, 0.25)',
+                border: '1px solid rgba(180, 138, 90, 0.2)',
                 animation: 'fadeIn 0.3s ease'
               }}>
                 Thank you! Your testimonial has been posted successfully.
@@ -307,13 +307,24 @@ export const Reviews: React.FC = () => {
       </div>
 
       <style>{`
-        .review-card-dark {
-          transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        .review-card-light {
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
-        .review-card-dark:hover {
-          border-color: #A67C52 !important;
+        .review-card-light:hover {
+          border-color: var(--accent-color) !important;
           transform: translateY(-5px) !important;
-          box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35) !important;
+          box-shadow: 0 15px 35px rgba(47, 41, 35, 0.06) !important;
+        }
+        .review-stars-wrap svg {
+          transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .review-stars-wrap svg:nth-child(1) { transition-delay: 0ms; }
+        .review-stars-wrap svg:nth-child(2) { transition-delay: 30ms; }
+        .review-stars-wrap svg:nth-child(3) { transition-delay: 60ms; }
+        .review-stars-wrap svg:nth-child(4) { transition-delay: 90ms; }
+        .review-stars-wrap svg:nth-child(5) { transition-delay: 120ms; }
+        .review-card-light:hover .review-stars-wrap svg {
+          transform: scale(1.15) rotate(5deg);
         }
         @media (max-width: 992px) {
           .reviews-grid {

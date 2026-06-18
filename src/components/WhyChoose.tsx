@@ -23,8 +23,8 @@ export const WhyChoose: React.FC = () => {
     <section 
       style={{
         padding: '7.5rem 0',
-        backgroundColor: '#2D2D2D', // Luxury Dark Background
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
+        backgroundColor: '#E9DFD0',
+        borderBottom: '1px solid var(--border-color)'
       }}
     >
       <div className="container">
@@ -39,7 +39,7 @@ export const WhyChoose: React.FC = () => {
         }}>
           <span style={{
             fontSize: '0.8rem',
-            color: '#A67C52', // Accent color
+            color: 'var(--accent-color)',
             letterSpacing: '0.25em',
             textTransform: 'uppercase',
             fontWeight: 600
@@ -49,7 +49,7 @@ export const WhyChoose: React.FC = () => {
           <h2 style={{
             fontFamily: 'var(--font-serif)',
             fontSize: '2.5rem',
-            color: '#FCFCFA', // Light Heading
+            color: 'var(--text-primary)',
             textTransform: 'uppercase',
             letterSpacing: '0.05em'
           }}>
@@ -57,7 +57,7 @@ export const WhyChoose: React.FC = () => {
           </h2>
           <p style={{
             fontSize: '0.95rem',
-            color: 'rgba(252, 252, 250, 0.75)', // Light Subheading
+            color: 'var(--text-muted)',
             maxWidth: '500px',
             lineHeight: '1.6'
           }}>
@@ -78,28 +78,29 @@ export const WhyChoose: React.FC = () => {
             <div
               key={idx}
               style={{
-                backgroundColor: '#353535', // Dark Card Background
-                border: '1px solid rgba(255, 255, 255, 0.08)', // Subdued Dark Border
+                backgroundColor: 'var(--card-bg)',
+                border: '1px solid var(--border-color)',
                 padding: '2.5rem 2rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1.25rem',
-                transition: 'all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
                 height: '100%'
               }}
-              className="usp-card-dark"
+              className="usp-card-light"
             >
               {/* Icon Container */}
               <div style={{
-                color: '#A67C52', // Accent icon
-                backgroundColor: '#2D2D2D', // Contrasting card icon bg
+                color: 'var(--accent-color)',
+                backgroundColor: '#FFFFFF',
                 width: '60px',
                 height: '60px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                alignSelf: 'flex-start'
+                alignSelf: 'flex-start',
+                boxShadow: 'var(--shadow-subtle)'
               }}>
                 {usp.icon}
               </div>
@@ -108,7 +109,7 @@ export const WhyChoose: React.FC = () => {
               <h3 style={{
                 fontFamily: 'var(--font-serif)',
                 fontSize: '1.3rem',
-                color: '#FCFCFA', // Card Title
+                color: 'var(--text-primary)',
                 letterSpacing: '0.02em'
               }}>
                 {usp.title}
@@ -117,7 +118,7 @@ export const WhyChoose: React.FC = () => {
               {/* Description */}
               <p style={{
                 fontSize: '0.85rem',
-                color: 'rgba(252, 252, 250, 0.75)', // Card Text
+                color: 'var(--text-muted)',
                 lineHeight: '1.7'
               }}>
                 {usp.description}
@@ -128,13 +129,13 @@ export const WhyChoose: React.FC = () => {
       </div>
 
       <style>{`
-        .usp-card-dark {
-          transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        .usp-card-light {
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
-        .usp-card-dark:hover {
-          border-color: #A67C52 !important;
+        .usp-card-light:hover {
+          border-color: var(--accent-color) !important;
           transform: translateY(-5px) !important;
-          box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25) !important;
+          box-shadow: 0 15px 30px rgba(47, 41, 35, 0.05) !important;
         }
         @media (max-width: 992px) {
           .usp-grid {

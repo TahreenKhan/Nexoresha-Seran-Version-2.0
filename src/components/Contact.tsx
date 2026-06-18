@@ -33,7 +33,7 @@ export const Contact: React.FC = () => {
       id="contact" 
       style={{
         padding: '7.5rem 0',
-        backgroundColor: '#FCFCFA',
+        backgroundColor: '#F2ECE2',
         borderBottom: '1px solid var(--border-color)'
       }}
     >
@@ -175,7 +175,7 @@ export const Contact: React.FC = () => {
           <div style={{
             border: '1px solid var(--border-color)',
             padding: '3.5rem',
-            backgroundColor: '#FFFFFF'
+            backgroundColor: 'var(--card-bg)'
           }} className="contact-form-card">
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }} className="form-row-2">

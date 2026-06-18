@@ -10,7 +10,7 @@ export const BrandStory: React.FC = () => {
       id="brand-story"
       style={{
         padding: '8.5rem 0',
-        backgroundColor: '#FCFCFA',
+        backgroundColor: '#F2ECE2',
         borderBottom: '1px solid var(--border-color)',
         overflow: 'hidden'
       }}
@@ -40,9 +40,9 @@ export const BrandStory: React.FC = () => {
               style={{
                 width: '70%',
                 height: '420px',
-                border: '1px solid #A67C52',
+                border: '1px solid #B48A5A',
                 padding: '0.75rem',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: '#F7F1E8',
                 boxShadow: 'var(--shadow-medium)',
                 zIndex: 2,
                 position: 'relative'
@@ -67,9 +67,9 @@ export const BrandStory: React.FC = () => {
                 right: '10px',
                 width: '50%',
                 height: '260px',
-                border: '1px solid #E2E2DD',
+                border: '1px solid #D8CCBC',
                 padding: '0.5rem',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: '#F7F1E8',
                 boxShadow: '0 20px 40px rgba(0,0,0,0.06)',
                 zIndex: 3
               }}
@@ -93,7 +93,7 @@ export const BrandStory: React.FC = () => {
               left: '40px',
               width: '60%',
               height: '380px',
-              backgroundColor: '#EAE6DF',
+              backgroundColor: '#E9DFD0',
               zIndex: 1,
               opacity: 0.5
             }} />

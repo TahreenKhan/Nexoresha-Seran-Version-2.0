@@ -15,10 +15,10 @@ export const Footer: React.FC = () => {
 
   return (
     <footer style={{
-      backgroundColor: '#1F1F1F', // Rich Luxury Dark Background
-      color: '#FCFCFA',
+      backgroundColor: 'var(--bg-secondary)',
+      color: 'var(--text-primary)',
       padding: '5rem 0 2rem 0',
-      borderTop: '1px solid rgba(255, 255, 255, 0.08)' // Subtle Top Border
+      borderTop: '1px solid var(--border-color)'
     }}>
       <div className="container">
         {/* Footer Grid */}
@@ -35,13 +35,13 @@ export const Footer: React.FC = () => {
               fontSize: '1.5rem',
               letterSpacing: '0.15em',
               textTransform: 'uppercase',
-              color: '#FCFCFA'
+              color: 'var(--text-primary)'
             }}>
               NEXORESHA SERAN
             </h3>
             <p style={{
               fontSize: '0.85rem',
-              color: 'rgba(252, 252, 250, 0.65)', // Muted Text
+              color: 'var(--text-muted)',
               lineHeight: '1.8',
               maxWidth: '320px'
             }}>
@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.1em',
-              color: '#FCFCFA'
+              color: 'var(--text-primary)'
             }}>
               Shop Links
             </h4>
@@ -75,7 +75,7 @@ export const Footer: React.FC = () => {
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.1em',
-              color: '#FCFCFA'
+              color: 'var(--text-primary)'
             }}>
               Collections
             </h4>
@@ -94,27 +94,27 @@ export const Footer: React.FC = () => {
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.1em',
-              color: '#FCFCFA'
+              color: 'var(--text-primary)'
             }}>
               Contact Details
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem', color: 'rgba(252, 252, 250, 0.65)', lineHeight: '1.6' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
               <p>
-                <strong style={{ color: '#FCFCFA' }}>Boutique Address:</strong><br />
+                <strong style={{ color: 'var(--text-primary)' }}>Boutique Address:</strong><br />
                 {contactInfo.address}
               </p>
               <p>
-                <strong style={{ color: '#FCFCFA' }}>Email:</strong> {contactInfo.email}
+                <strong style={{ color: 'var(--text-primary)' }}>Email:</strong> {contactInfo.email}
               </p>
               <p>
-                <strong style={{ color: '#FCFCFA' }}>WhatsApp Concierge:</strong> {contactInfo.phone}
+                <strong style={{ color: 'var(--text-primary)' }}>WhatsApp Concierge:</strong> {contactInfo.phone}
               </p>
             </div>
           </div>
         </div>
 
         {/* Divider */}
-        <hr style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.08)', marginBottom: '2rem' }} />
+        <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', marginBottom: '2rem' }} />
 
         {/* Bottom Bar */}
         <div style={{
@@ -122,7 +122,7 @@ export const Footer: React.FC = () => {
           justifyContent: 'space-between',
           alignItems: 'center',
           fontSize: '0.75rem',
-          color: 'rgba(252, 252, 250, 0.65)', // Muted Text
+          color: 'var(--text-muted)',
           textTransform: 'uppercase',
           letterSpacing: '0.08em'
         }} className="footer-bottom">
@@ -136,12 +136,12 @@ export const Footer: React.FC = () => {
       <style>{`
         .footer-links a {
           font-size: 0.85rem;
-          color: #FCFCFA; /* Light Links */
+          color: var(--text-muted);
           text-decoration: none;
           transition: var(--transition-medium);
         }
         .footer-links a:hover {
-          color: #A67C52; /* Gold Hover */
+          color: var(--accent-color);
           transform: translateX(3px);
         }
         @media (max-width: 992px) {

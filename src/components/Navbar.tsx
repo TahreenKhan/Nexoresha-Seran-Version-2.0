@@ -61,12 +61,12 @@ export const Navbar: React.FC = () => {
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        backgroundColor: isScrolled ? 'rgba(252, 252, 250, 0.92)' : 'rgba(252, 252, 250, 0.75)',
+        backgroundColor: isScrolled ? 'rgba(242, 236, 226, 0.92)' : 'rgba(242, 236, 226, 0.82)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
-        borderBottom: '1px solid #E2E2DD',
-        boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.03)' : 'none',
-        transition: 'all 0.4s cubic-bezier(0.25, 1, 0.5, 1)'
+        borderBottom: '1px solid var(--border-color)',
+        boxShadow: isScrolled ? '0 4px 20px rgba(47, 41, 35, 0.03)' : 'none',
+        transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
       }}>
       <div className="container" style={{
         height: '80px',
@@ -82,7 +82,7 @@ export const Navbar: React.FC = () => {
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            color: '#2D2D2D'
+            color: 'var(--text-primary)'
           }}
           className="mobile-toggle-btn"
         >
@@ -101,7 +101,7 @@ export const Navbar: React.FC = () => {
             fontSize: '1.25rem',
             letterSpacing: '0.2em',
             textDecoration: 'none',
-            color: '#2D2D2D',
+            color: 'var(--text-primary)',
             fontWeight: 400
           }}
           className="brand-logo-container"
@@ -223,8 +223,8 @@ export const Navbar: React.FC = () => {
           top: '81px',
           left: 0,
           right: 0,
-          backgroundColor: '#FCFCFA',
-          borderBottom: '1px solid #E2E2DD',
+          backgroundColor: 'var(--bg-color)',
+          borderBottom: '1px solid var(--border-color)',
           padding: '1.5rem 0',
           zIndex: 49,
           animation: 'fadeIn 0.3s ease'
@@ -253,8 +253,8 @@ export const Navbar: React.FC = () => {
           position: 'absolute',
           top: '81px',
           right: '2rem',
-          backgroundColor: '#FCFCFA',
-          border: '1px solid #E2E2DD',
+          backgroundColor: 'var(--card-bg)',
+          border: '1px solid var(--border-color)',
           padding: '1.5rem',
           width: '280px',
           zIndex: 49,
@@ -262,7 +262,7 @@ export const Navbar: React.FC = () => {
           animation: 'fadeIn 0.2s ease'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <h4 style={{ fontFamily: 'var(--font-serif)' }}>{isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}</h4>
+            <h4 style={{ fontFamily: 'var(--font-serif)', color: 'var(--text-primary)' }}>{isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}</h4>
             <button onClick={() => setProfileOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
               <X size={16} />
             </button>
@@ -327,7 +327,7 @@ export const Navbar: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: '#FCFCFA',
+          backgroundColor: 'var(--bg-color)',
           zIndex: 48,
           padding: '2rem',
           display: 'flex',
@@ -347,35 +347,35 @@ export const Navbar: React.FC = () => {
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); handleNavClick('hero'); }}
-            style={{ fontSize: '1.5rem', textDecoration: 'none', color: '#2D2D2D', fontFamily: 'var(--font-serif)' }}
+            style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}
           >
             Home
           </a>
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); handleNavClick('categories'); }}
-            style={{ fontSize: '1.5rem', textDecoration: 'none', color: '#2D2D2D', fontFamily: 'var(--font-serif)' }}
+            style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}
           >
             Collections
           </a>
           <a 
             href="/products" 
             onClick={(e) => { e.preventDefault(); handleNavClick('products'); }}
-            style={{ fontSize: '1.5rem', textDecoration: 'none', color: '#2D2D2D', fontFamily: 'var(--font-serif)' }}
+            style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}
           >
             Products
           </a>
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); handleNavClick('reviews'); }}
-            style={{ fontSize: '1.5rem', textDecoration: 'none', color: '#2D2D2D', fontFamily: 'var(--font-serif)' }}
+            style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}
           >
             Reviews
           </a>
           <a 
             href="#" 
             onClick={(e) => { e.preventDefault(); handleNavClick('contact'); }}
-            style={{ fontSize: '1.5rem', textDecoration: 'none', color: '#2D2D2D', fontFamily: 'var(--font-serif)' }}
+            style={{ fontSize: '1.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}
           >
             Contact
           </a>
@@ -391,7 +391,7 @@ export const Navbar: React.FC = () => {
           letter-spacing: 0.15em;
           text-decoration: none;
           color: var(--text-muted);
-          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+          transition: var(--transition-medium);
           position: relative;
           padding: 0.25rem 0;
         }
@@ -407,7 +407,7 @@ export const Navbar: React.FC = () => {
           width: 0;
           height: 1px;
           background-color: var(--accent-color);
-          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+          transition: var(--transition-medium);
         }
         .nav-link:hover::after, .nav-link.active::after {
           width: 100%;
@@ -416,18 +416,18 @@ export const Navbar: React.FC = () => {
           background: none !important;
           border: none !important;
           cursor: pointer !important;
-          color: #2D2D2D !important;
+          color: var(--text-primary) !important;
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
-          transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+          transition: var(--transition-medium) !important;
           padding: 6px !important;
           border-radius: 50% !important;
         }
         .nav-icon-btn:hover {
           color: var(--accent-color) !important;
           transform: scale(1.12) !important;
-          filter: drop-shadow(0 0 4px rgba(166, 124, 82, 0.35)) !important;
+          filter: drop-shadow(0 0 4px rgba(180, 138, 90, 0.35)) !important;
         }
         @media (max-width: 768px) {
           .desktop-nav {

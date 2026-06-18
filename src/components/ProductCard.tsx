@@ -80,7 +80,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
             position: 'absolute',
             top: '1rem',
             right: '1rem',
-            background: '#FCFCFA',
+            background: '#FFFFFF',
             border: 'none',
             borderRadius: '50%',
             width: '40px',
@@ -119,7 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
             <button 
               onClick={(e) => { e.stopPropagation(); onViewDetails(perfume); }}
               style={{
-                backgroundColor: '#FCFCFA',
+                backgroundColor: '#FFFFFF',
                 border: 'none',
                 color: 'var(--text-primary)',
                 width: '45px',
@@ -140,7 +140,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
             <button 
               onClick={handleAddToCart}
               style={{
-                backgroundColor: '#FCFCFA',
+                backgroundColor: '#FFFFFF',
                 border: 'none',
                 color: 'var(--text-primary)',
                 width: '45px',
@@ -267,8 +267,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ perfume, onViewDetails
                 fontSize: '0.7rem',
                 padding: '0.75rem 1rem',
                 letterSpacing: '0.1em',
-                backgroundColor: adding ? 'var(--accent-color)' : 'var(--text-primary)',
-                borderColor: adding ? 'var(--accent-color)' : 'var(--text-primary)'
+                backgroundColor: adding ? 'var(--text-primary)' : 'var(--accent-color)',
+                borderColor: adding ? 'var(--text-primary)' : 'var(--accent-color)'
               }}
               disabled={adding}
             >

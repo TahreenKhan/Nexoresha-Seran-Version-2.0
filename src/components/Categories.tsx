@@ -61,7 +61,7 @@ export const Categories: React.FC = () => {
       id="categories" 
       style={{
         padding: '7.5rem 0',
-        backgroundColor: '#FCFCFA',
+        backgroundColor: '#E9DFD0',
         borderBottom: '1px solid var(--border-color)'
       }}
     >

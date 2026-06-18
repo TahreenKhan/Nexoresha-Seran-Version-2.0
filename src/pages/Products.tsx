@@ -398,10 +398,10 @@ export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   style={{
-                    padding: '0.5rem 2rem 0.5rem 1rem',
+                    padding: '0.5rem 2.25rem 0.5rem 1rem',
                     fontSize: '0.8rem',
                     border: '1px solid var(--border-color)',
-                    backgroundColor: '#FCFCFA',
+                    backgroundColor: 'var(--card-bg)',
                     cursor: 'pointer'
                   }}
                 >
@@ -480,7 +480,7 @@ export const Products: React.FC<ProductsProps> = ({ onViewDetails }) => {
             left: 0 !important;
             right: 0 !important;
             bottom: 0 !important;
-            background-color: #FCFCFA !important;
+            background-color: var(--bg-color) !important;
             z-index: 90 !important;
             padding: 2rem !important;
             overflow-y: auto !important;

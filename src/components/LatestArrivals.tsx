@@ -16,7 +16,7 @@ export const LatestArrivals: React.FC<LatestArrivalsProps> = ({ onViewDetails })
       id="latest" 
       style={{
         padding: '7.5rem 0',
-        backgroundColor: '#FCFCFA',
+        backgroundColor: '#F2ECE2',
         borderBottom: '1px solid var(--border-color)'
       }}
     >
