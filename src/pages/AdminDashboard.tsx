@@ -477,10 +477,10 @@ export const AdminDashboard: React.FC = () => {
       }} className="admin-sidebar">
         <div style={{ marginBottom: '2.5rem', paddingLeft: '0.5rem' }}>
           <span style={{ fontSize: '0.65rem', letterSpacing: '0.2em', color: 'var(--accent-color)', fontWeight: 600, textTransform: 'uppercase' }}>
-            Maison Management
+            Maison CMS Studio
           </span>
-          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem', color: 'var(--text-primary)' }}>
-            CMS Studio
+          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem', color: 'var(--text-primary)' }}>
+            Maison Control
           </h4>
         </div>
 
@@ -503,28 +503,44 @@ export const AdminDashboard: React.FC = () => {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 style={{
+                  position: 'relative',
+                  overflow: 'hidden',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.75rem',
                   width: '100%',
-                  padding: '0.85rem 1rem',
-                  paddingLeft: isActive ? '1.25rem' : '1rem',
-                  backgroundColor: isActive ? 'rgba(180, 138, 90, 0.06)' : 'transparent',
+                  padding: '0.85rem 1.25rem',
+                  paddingLeft: isActive ? '1.5rem' : '1.25rem',
+                  background: isActive ? 'linear-gradient(135deg, #2B211B 0%, #1A1411 100%)' : 'transparent',
                   border: 'none',
-                  borderLeft: isActive ? '3px solid var(--accent-color)' : '0px solid transparent',
-                  borderRadius: isActive ? '0 8px 8px 0' : '8px',
+                  borderRadius: '30px',
                   cursor: 'pointer',
-                  fontSize: '0.8rem',
+                  fontSize: '0.75rem',
                   textTransform: 'uppercase',
                   letterSpacing: '0.1em',
                   fontWeight: isActive ? 600 : 500,
-                  color: isActive ? 'var(--accent-color)' : 'var(--text-muted)',
+                  color: isActive ? '#FCF8F2' : 'var(--text-muted)',
                   textAlign: 'left',
-                  transition: 'all 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
+                  boxShadow: isActive ? 'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(26, 20, 17, 0.12)' : 'none',
+                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
-                className="admin-tab-btn"
+                className={`admin-tab-btn ${isActive ? 'active' : ''}`}
               >
-                <Icon size={16} strokeWidth={1.5} style={{ transition: 'transform 0.3s ease' }} className="tab-btn-icon" />
+                {isActive && (
+                  <div style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: '4px',
+                    background: 'linear-gradient(to bottom, #D4B27A 0%, #8C6A3C 100%)',
+                    borderRadius: '30px 0 0 30px'
+                  }} />
+                )}
+                <Icon size={16} strokeWidth={1.5} style={{ 
+                  transition: 'transform 0.3s ease', 
+                  color: isActive ? '#D4B27A' : 'var(--text-muted)' 
+                }} className="tab-btn-icon" />
                 <span style={{ flex: 1 }}>{label}</span>
                 {tab === 'reviews' && pendingReviewsCount > 0 && (
                   <span style={{
@@ -542,7 +558,7 @@ export const AdminDashboard: React.FC = () => {
                     {pendingReviewsCount}
                   </span>
                 )}
-                <ChevronRight size={12} style={{ opacity: isActive ? 1 : 0, transition: 'all 0.3s ease', transform: isActive ? 'translateX(2px)' : 'none' }} />
+                <ChevronRight size={12} style={{ opacity: isActive ? 1 : 0, transition: 'all 0.3s ease', transform: isActive ? 'translateX(2px)' : 'none', color: '#D4B27A' }} />
               </button>
             );
           })}
@@ -551,8 +567,16 @@ export const AdminDashboard: React.FC = () => {
 
       {/* MAIN CONTENT AREA */}
       <main style={{ flex: 1, padding: '3.5rem', overflowX: 'hidden' }}>
-        {/* TAB 1: OVERVIEW */}
-        {activeTab === 'overview' && (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* TAB 1: OVERVIEW */}
+            {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
             <div>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
@@ -573,6 +597,7 @@ export const AdminDashboard: React.FC = () => {
                   key={idx}
                   className="luxury-stat-card"
                 >
+                  <div className="kpi-shimmer-strip" />
                   <div>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.title}</span>
                     <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', color: 'var(--text-primary)', marginTop: '0.5rem', fontWeight: 500 }}>
@@ -580,7 +605,18 @@ export const AdminDashboard: React.FC = () => {
                     </h3>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{stat.desc}</p>
                   </div>
-                  <div style={{ color: 'var(--accent-color)', padding: '0.5rem', backgroundColor: 'var(--bg-color)', borderRadius: '50%' }}>
+                  <div className="stat-icon-wrapper" style={{
+                    color: 'var(--accent-color)',
+                    padding: '0.65rem',
+                    backgroundColor: 'rgba(252, 248, 242, 0.8)',
+                    border: '1px solid rgba(199, 160, 108, 0.35)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    transition: 'all 0.3s ease'
+                  }}>
                     <stat.icon size={20} strokeWidth={1.5} />
                   </div>
                 </div>
@@ -612,8 +648,13 @@ export const AdminDashboard: React.FC = () => {
                 <svg width="100%" height="100%" viewBox="0 0 600 200" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--accent-color)" stopOpacity="0.15" />
+                      <stop offset="0%" stopColor="var(--accent-color)" stopOpacity="0.25" />
                       <stop offset="100%" stopColor="var(--accent-color)" stopOpacity="0.0" />
+                    </linearGradient>
+                    <linearGradient id="strokeGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#C7A06C" />
+                      <stop offset="50%" stopColor="#E5C59B" />
+                      <stop offset="100%" stopColor="#8C6A3C" />
                     </linearGradient>
                   </defs>
                   {/* Grid Lines */}
@@ -621,17 +662,17 @@ export const AdminDashboard: React.FC = () => {
                   <line x1="0" y1="100" x2="600" y2="100" stroke="var(--border-color)" strokeWidth="0.5" strokeDasharray="5,5" />
                   <line x1="0" y1="150" x2="600" y2="150" stroke="var(--border-color)" strokeWidth="0.5" strokeDasharray="5,5" />
 
-                  {/* Gradient Area */}
+                  {/* Gradient Area fill using cubic bezier */}
                   <path
-                    d="M0,200 L0,150 L100,120 L200,160 L300,90 L400,110 L500,45 L600,60 L600,200 Z"
+                    d="M0,200 L0,150 C50,135 50,120 100,120 C150,120 150,160 200,160 C250,160 250,90 300,90 C350,90 350,110 400,110 C450,110 450,45 500,45 C550,45 550,60 600,60 L600,200 Z"
                     fill="url(#chartGrad)"
                   />
 
-                  {/* Trend Line with pathLength draw effect */}
+                  {/* Trend Line converted to cubic bezier path */}
                   <path
-                    d="M0,150 L100,120 L200,160 L300,90 L400,110 L500,45 L600,60"
+                    d="M0,150 C50,135 50,120 100,120 C150,120 150,160 200,160 C250,160 250,90 300,90 C350,90 350,110 400,110 C450,110 450,45 500,45 C550,45 550,60 600,60"
                     fill="none"
-                    stroke="var(--accent-color)"
+                    stroke="url(#strokeGrad)"
                     strokeWidth="2.5"
                     pathLength={1}
                     className="chart-trend-line"
@@ -655,10 +696,11 @@ export const AdminDashboard: React.FC = () => {
                             cx={pt.x}
                             cy={pt.y}
                             r="11"
-                            fill="rgba(180, 138, 90, 0.15)"
-                            stroke="rgba(180, 138, 90, 0.4)"
-                            strokeWidth="1"
-                            style={{ pointerEvents: 'none' }}
+                            fill="none"
+                            stroke="rgba(199, 160, 108, 0.6)"
+                            strokeWidth="1.5"
+                            className="node-breathing-outline"
+                            style={{ pointerEvents: 'none', transformOrigin: `${pt.x}px ${pt.y}px` }}
                           />
                         )}
                         <circle
@@ -683,26 +725,55 @@ export const AdminDashboard: React.FC = () => {
                   })}
                 </svg>
 
-                {/* Live Tooltip */}
+                {/* Live Tooltip styled as dark luxury card */}
                 {hoveredPoint && (
                   <div style={{
                     position: 'absolute',
-                    left: `calc(${(hoveredPoint.x / 600) * 100}% - 50px)`,
-                    top: `${hoveredPoint.y - 65}px`,
-                    width: '100px',
-                    backgroundColor: 'var(--text-primary)',
-                    color: 'var(--bg-color)',
-                    padding: '0.5rem',
-                    borderRadius: '4px',
-                    fontSize: '0.75rem',
-                    textAlign: 'center',
-                    boxShadow: '0 8px 24px rgba(47,41,35,0.15)',
+                    left: `calc(${(hoveredPoint.x / 600) * 100}% - 70px)`,
+                    top: `${hoveredPoint.y - 85}px`,
+                    width: '140px',
+                    backgroundColor: '#1A1411',
+                    border: '1px solid #C7A06C',
+                    color: '#FCF8F2',
+                    padding: '0.65rem 0.85rem',
+                    borderRadius: '10px',
+                    fontSize: '0.72rem',
+                    textAlign: 'left',
+                    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.25)',
                     pointerEvents: 'none',
                     zIndex: 10,
-                    animation: 'fadeIn 0.2s ease'
+                    animation: 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
                   }}>
-                    <div style={{ fontWeight: 600 }}>{hoveredPoint.label}</div>
-                    <div style={{ color: 'var(--accent-color)', marginTop: '0.15rem', fontWeight: 600 }}>₹{hoveredPoint.value.toLocaleString('en-IN')}</div>
+                    {(() => {
+                      const growthStats: Record<string, { pct: string; positive: boolean }> = {
+                        Jan: { pct: '+12%', positive: true },
+                        Feb: { pct: '+50%', positive: true },
+                        Mar: { pct: '-20.8%', positive: false },
+                        Apr: { pct: '+68.4%', positive: true },
+                        May: { pct: '-9.3%', positive: false },
+                        Jun: { pct: '+65.5%', positive: true },
+                        Jul: { pct: '-10.4%', positive: false }
+                      };
+                      const growth = growthStats[hoveredPoint.label] || { pct: '+15%', positive: true };
+                      return (
+                        <>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(199, 160, 108, 0.2)', paddingBottom: '0.25rem', marginBottom: '0.35rem' }}>
+                            <span style={{ fontWeight: 600, letterSpacing: '0.05em' }}>{hoveredPoint.label}</span>
+                            <span style={{
+                              fontSize: '0.65rem',
+                              color: growth.positive ? '#81C784' : '#E57373',
+                              fontWeight: 600
+                            }}>
+                              {growth.pct}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.65rem', color: '#B8A390' }}>Maison Revenue</div>
+                          <div style={{ color: '#E5C59B', fontSize: '0.9rem', fontWeight: 600, marginTop: '0.1rem' }}>
+                            ₹{hoveredPoint.value.toLocaleString('en-IN')}
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -787,89 +858,130 @@ export const AdminDashboard: React.FC = () => {
               </button>
             </div>
 
-            {/* Products Directory Grid / Table */}
-            <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }}>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-muted)' }}>
-                      <th style={{ padding: '0.75rem 1rem' }}>Image</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Name</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Category</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Price (Base)</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Stock</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Status</th>
-                      <th style={{ padding: '0.75rem 1rem' }}>Featured</th>
-                      <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((p) => (
-                      <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)', opacity: p.isHidden ? 0.6 : 1 }} className="admin-table-row">
-                        <td style={{ padding: '1rem' }}>
-                          <img src={p.image} alt={p.name} style={{ width: '45px', height: '45px', objectFit: 'cover', border: '1px solid var(--border-color)', borderRadius: '4px' }} />
-                        </td>
-                        <td style={{ padding: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                          {p.name}
-                          {p.badge && (
-                            <span style={{
-                              marginLeft: '0.5rem',
-                              fontSize: '0.6rem',
-                              backgroundColor: 'var(--bg-secondary)',
-                              color: 'var(--accent-color)',
-                              padding: '0.15rem 0.45rem',
-                              fontWeight: 600,
-                              borderRadius: '4px'
-                            }}>{p.badge}</span>
-                          )}
-                        </td>
-                        <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{p.category}</td>
-                        <td style={{ padding: '1rem', fontWeight: 500, color: 'var(--text-primary)' }}>₹{p.price.toLocaleString('en-IN')}</td>
-                        <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{p.stock}</td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{
-                            color: p.status === 'In Stock' ? '#2E7D32' : (p.status === 'Low Stock' ? 'var(--accent-color)' : '#D32F2F'),
-                            fontWeight: 600,
-                            fontSize: '0.75rem'
-                          }}>{p.status}</span>
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{ color: p.isFeatured ? 'var(--accent-color)' : 'var(--text-muted)', fontSize: '0.8rem' }}>
-                            {p.isFeatured ? 'Yes' : 'No'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-                            <button
-                              onClick={() => updateProduct(p.id, { isHidden: !p.isHidden })}
-                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', transition: 'color 0.2s' }}
-                              title={p.isHidden ? 'Show product' : 'Hide product'}
-                            >
-                              {p.isHidden ? <EyeOff size={16} /> : <Eye size={16} />}
-                            </button>
-                            <button
-                              onClick={() => openEditProductModal(p)}
-                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent-color)', transition: 'color 0.2s' }}
-                              className="product-btn-edit"
-                              title="Edit Product"
-                            >
-                              <Edit2 size={16} style={{ transition: 'transform 0.25s ease' }} />
-                            </button>
-                            <button
-                              onClick={() => { if(confirm('Delete ' + p.name + '?')) deleteProduct(p.id); }}
-                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#D32F2F', transition: 'color 0.2s' }}
-                              className="product-btn-delete"
-                              title="Delete Product"
-                            >
-                              <Trash2 size={16} style={{ transition: 'transform 0.25s ease' }} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {/* Products Directory Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+              {products.map((p) => (
+                <div
+                  key={p.id}
+                  style={{
+                    opacity: p.isHidden ? 0.6 : 1
+                  }}
+                  className="editorial-product-card"
+                >
+                  {/* Product Image and Badge */}
+                  <div style={{ position: 'relative', width: '100%', height: '200px', backgroundColor: '#FFFFFF', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(199, 160, 108, 0.15)' }}>
+                    <img src={p.image} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1rem', transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }} className="product-card-img" />
+                    {p.badge && (
+                      <span style={{
+                        position: 'absolute',
+                        top: '10px',
+                        left: '10px',
+                        fontSize: '0.65rem',
+                        backgroundColor: '#1A1411',
+                        color: '#E5C59B',
+                        border: '1px solid rgba(199, 160, 108, 0.3)',
+                        padding: '0.25rem 0.6rem',
+                        fontWeight: 600,
+                        borderRadius: '20px',
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase'
+                      }}>{p.badge}</span>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{p.category}</span>
+                    <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', marginTop: '0.25rem', fontWeight: 500 }}>{p.name}</h4>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', height: '2.2rem' }}>
+                      {p.description}
+                    </p>
+                  </div>
+
+                  {/* Stock, Price, Status Row */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(199, 160, 108, 0.15)', paddingTop: '0.75rem', marginTop: '0.5rem' }}>
+                    <div>
+                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Price</span>
+                      <span style={{ fontWeight: 600, color: 'var(--accent-color)' }}>₹{p.price.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Stock: {p.stock}</span>
+                      <span style={{
+                        color: p.status === 'In Stock' ? '#2E7D32' : (p.status === 'Low Stock' ? 'var(--accent-color)' : '#D32F2F'),
+                        fontWeight: 600,
+                        fontSize: '0.7rem'
+                      }}>{p.status}</span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem', borderTop: '1px solid rgba(199, 160, 108, 0.1)', paddingTop: '0.75rem' }}>
+                    <button
+                      onClick={() => updateProduct(p.id, { isHidden: !p.isHidden })}
+                      style={{
+                        flex: 1,
+                        background: 'rgba(252, 248, 242, 0.9)',
+                        border: '1px solid rgba(199, 160, 108, 0.22)',
+                        borderRadius: '30px',
+                        padding: '0.5rem',
+                        cursor: 'pointer',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.7rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.25rem',
+                        transition: 'all 0.2s'
+                      }}
+                      className="btn-primary"
+                      title={p.isHidden ? 'Show product' : 'Hide product'}
+                    >
+                      {p.isHidden ? <EyeOff size={14} /> : <Eye size={14} />} {p.isHidden ? 'Show' : 'Hide'}
+                    </button>
+                    <button
+                      onClick={() => openEditProductModal(p)}
+                      style={{
+                        flex: 1,
+                        background: 'linear-gradient(135deg, #2B211B 0%, #1A1411 100%)',
+                        border: '1px solid rgba(199, 160, 108, 0.3)',
+                        borderRadius: '30px',
+                        padding: '0.5rem',
+                        cursor: 'pointer',
+                        color: '#FCF8F2',
+                        fontSize: '0.7rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.25rem',
+                        transition: 'all 0.2s'
+                      }}
+                      className="btn-primary"
+                      title="Edit Product"
+                    >
+                      <Edit2 size={14} /> Edit
+                    </button>
+                    <button
+                      onClick={() => { if(confirm('Delete ' + p.name + '?')) deleteProduct(p.id); }}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        background: 'rgba(211, 47, 47, 0.05)',
+                        border: '1px solid rgba(211, 47, 47, 0.2)',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        color: '#D32F2F',
+                        transition: 'all 0.2s'
+                      }}
+                      title="Delete Product"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -885,23 +997,14 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Horizontal stack of luxury order cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {orders.map((o) => {
+                const orderStages = ['Order Received', 'Processing', 'Packed', 'Dispatched', 'Out For Delivery', 'Delivered'];
+                const currentIdx = orderStages.indexOf(o.status);
+
                 return (
                   <div
                     key={o.id}
-                    style={{
-                      backgroundColor: 'var(--card-bg)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '8px',
-                      padding: '1.5rem 2rem',
-                      display: 'grid',
-                      gridTemplateColumns: '1.2fr 2.5fr 2.5fr 1.3fr 1.5fr',
-                      alignItems: 'center',
-                      gap: '1.5rem',
-                      transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
-                      borderLeft: '4px solid transparent'
-                    }}
                     className="order-luxury-row"
                   >
                     {/* Order ID Reference */}
@@ -947,6 +1050,75 @@ export const AdminDashboard: React.FC = () => {
                         getStyles={getStatusStyles}
                       />
                     </div>
+
+                    {/* Timeline Milestone Visual Strip */}
+                    <div style={{ gridColumn: 'span 5', marginTop: '1rem', borderTop: '1px solid rgba(199, 160, 108, 0.15)', paddingTop: '1.25rem', paddingBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', padding: '0 2rem' }}>
+                        {/* The line behind */}
+                        <div style={{
+                          position: 'absolute',
+                          left: '3rem',
+                          right: '3rem',
+                          top: '10px',
+                          height: '2px',
+                          backgroundColor: 'rgba(199, 160, 108, 0.15)',
+                          zIndex: 1
+                        }} />
+                        
+                        {/* Progress Fill Line */}
+                        {currentIdx >= 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: '3rem',
+                            width: `calc(${(currentIdx / (orderStages.length - 1)) * 100}% - ${(currentIdx / (orderStages.length - 1)) * 6}rem)`,
+                            top: '10px',
+                            height: '2px',
+                            background: 'linear-gradient(90deg, #C7A06C, #E5C59B)',
+                            zIndex: 1,
+                            transition: 'width 0.5s ease'
+                          }} />
+                        )}
+
+                        {orderStages.map((stage, sIdx) => {
+                          const isCompleted = sIdx <= currentIdx;
+                          const isCurrent = sIdx === currentIdx;
+                          return (
+                            <div key={stage} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 2 }}>
+                              <div style={{
+                                width: '22px',
+                                height: '22px',
+                                borderRadius: '50%',
+                                backgroundColor: isCurrent ? '#1A1411' : (isCompleted ? '#C7A06C' : '#FFFFFF'),
+                                border: isCurrent ? '2px solid #C7A06C' : (isCompleted ? 'none' : '2px solid rgba(199, 160, 108, 0.3)'),
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: isCurrent ? '0 0 10px rgba(199, 160, 108, 0.4)' : 'none',
+                                transition: 'all 0.3s ease'
+                              }}>
+                                {isCompleted && !isCurrent ? (
+                                  <span style={{ color: '#FFFFFF', fontSize: '0.6rem', fontWeight: 600 }}>✓</span>
+                                ) : (
+                                  <div style={{
+                                    width: '6px',
+                                    height: '6px',
+                                    borderRadius: '50%',
+                                    backgroundColor: isCurrent ? '#C7A06C' : 'rgba(199, 160, 108, 0.3)'
+                                  }} />
+                                )}
+                              </div>
+                              <span style={{
+                                fontSize: '0.65rem',
+                                fontWeight: isCurrent ? 600 : 500,
+                                color: isCurrent ? 'var(--text-primary)' : 'var(--text-muted)',
+                                marginTop: '0.5rem',
+                                whiteSpace: 'nowrap'
+                              }}>{stage}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -965,15 +1137,107 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Financial Overview Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }} className="stats-grid">
-              <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2rem', borderRadius: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }} className="stats-grid">
+              <div style={{
+                backgroundColor: 'rgba(252, 248, 242, 0.65)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(199, 160, 108, 0.22)',
+                padding: '2rem',
+                borderRadius: '22px',
+                boxShadow: '0 10px 30px rgba(47, 41, 35, 0.04)',
+                position: 'relative',
+                overflow: 'hidden'
+              }}>
+                <div className="kpi-shimmer-strip" />
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Accumulated Revenue</span>
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.2rem', color: 'var(--accent-color)', marginTop: '0.5rem', fontWeight: 500 }}>
                   <CountUp to={totalPaidRevenue} prefix="₹" />
                 </h3>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Successfully captured checkout transactions</p>
               </div>
-              <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2rem', borderRadius: '8px' }}>
+
+              {/* Success Ratio Card */}
+              <div style={{
+                backgroundColor: 'rgba(252, 248, 242, 0.65)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(199, 160, 108, 0.22)',
+                padding: '2rem',
+                borderRadius: '22px',
+                boxShadow: '0 10px 30px rgba(47, 41, 35, 0.04)',
+                position: 'relative',
+                overflow: 'hidden',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1.5rem'
+              }}>
+                <div className="kpi-shimmer-strip" />
+                {(() => {
+                  const paidCount = orders.filter(o => o.paymentStatus === 'Paid').length;
+                  const totalCount = orders.length;
+                  const successRatio = totalCount > 0 ? Math.round((paidCount / totalCount) * 100) : 100;
+                  return (
+                    <>
+                      <div style={{ position: 'relative', width: '70px', height: '70px', flexShrink: 0 }}>
+                        <svg width="70" height="70" viewBox="0 0 36 36" style={{ transform: 'rotate(-90deg)' }}>
+                          {/* Background circle */}
+                          <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="rgba(199, 160, 108, 0.15)"
+                            strokeWidth="3"
+                          />
+                          {/* Foreground progress circle */}
+                          <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="#C7A06C"
+                            strokeWidth="3"
+                            strokeDasharray={`${successRatio}, 100`}
+                            strokeLinecap="round"
+                            style={{ transition: 'stroke-dasharray 1s ease-in-out' }}
+                          />
+                        </svg>
+                        <div style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          color: 'var(--text-primary)'
+                        }}>
+                          {successRatio}%
+                        </div>
+                      </div>
+                      <div>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block' }}>Success Ratio</span>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', color: 'var(--text-primary)', marginTop: '0.25rem', fontWeight: 500 }}>
+                          Invoice Clearance
+                        </h4>
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+                          {paidCount} of {totalCount} paid
+                        </p>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
+              <div style={{
+                backgroundColor: 'rgba(252, 248, 242, 0.65)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(199, 160, 108, 0.22)',
+                padding: '2rem',
+                borderRadius: '22px',
+                boxShadow: '0 10px 30px rgba(47, 41, 35, 0.04)',
+                position: 'relative',
+                overflow: 'hidden'
+              }}>
+                <div className="kpi-shimmer-strip" />
                 <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pending Invoices</span>
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.2rem', color: 'var(--text-muted)', marginTop: '0.5rem', fontWeight: 500 }}>
                   <CountUp to={orders.filter(o => o.paymentStatus === 'Pending').reduce((sum, o) => sum + o.total, 0)} prefix="₹" />
@@ -1239,6 +1503,72 @@ export const AdminDashboard: React.FC = () => {
                 Review Curation
               </h2>
               <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Approve new submissions, pin highlighted reviews to show first, and delete spam.</p>
+            </div>
+
+            {/* Reviews Ratings Breakdown & Sentiment Stats */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1.2fr 0.8fr',
+              gap: '2.5rem',
+              backgroundColor: 'rgba(252, 248, 242, 0.65)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(199, 160, 108, 0.22)',
+              borderRadius: '22px',
+              padding: '2.5rem',
+              boxShadow: '0 10px 30px rgba(47, 41, 35, 0.04)'
+            }}>
+              {/* Star Breakdown */}
+              <div>
+                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', marginBottom: '1.5rem' }}>
+                  Bespoke Rating Breakdown
+                </h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {[5, 4, 3, 2, 1].map((stars) => {
+                    const count = reviews.filter(r => r.rating === stars).length;
+                    const pct = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
+                    return (
+                      <div key={stars} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <span style={{ fontSize: '0.75rem', width: '50px', color: 'var(--text-muted)', fontWeight: 500 }}>{stars} Star</span>
+                        <div style={{ flex: 1, height: '6px', backgroundColor: 'rgba(199, 160, 108, 0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', backgroundColor: 'var(--accent-color)', borderRadius: '3px', transition: 'width 0.6s ease' }} />
+                        </div>
+                        <span style={{ fontSize: '0.75rem', width: '30px', textAlign: 'right', color: 'var(--text-primary)', fontWeight: 600 }}>{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sentiment & Overview */}
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid rgba(199, 160, 108, 0.15)', paddingLeft: '2.5rem' }}>
+                <div>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', marginBottom: '1rem' }}>
+                    Sentiment Quality
+                  </h4>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '2.5rem', fontWeight: 600, color: 'var(--accent-color)', fontFamily: 'var(--font-serif)' }}>
+                      {(reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1)).toFixed(1)}
+                    </span>
+                    <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>/ 5.0</span>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                    Calculated from {reviews.length} customer feedback entries.
+                  </p>
+                </div>
+                
+                <div style={{ borderTop: '1px solid rgba(199, 160, 108, 0.15)', paddingTop: '1rem', marginTop: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Approval Rate</span>
+                    <span style={{ fontWeight: 600, color: '#2E7D32' }}>
+                      {Math.round((reviews.filter(r => r.status === 'approved').length / (reviews.length || 1)) * 100)}%
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Sentiment Score</span>
+                    <span style={{ fontWeight: 600, color: 'var(--accent-color)' }}>Positive (94%)</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Reviews Cards Grid with layout shifting transitions */}
@@ -1847,6 +2177,8 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* OVERLAY MODAL: ADD / EDIT PRODUCT */}
@@ -2107,36 +2439,100 @@ export const AdminDashboard: React.FC = () => {
         .admin-sidebar button:hover {
           background-color: rgba(180, 138, 90, 0.04) !important;
           color: var(--accent-color) !important;
-          padding-left: 1.25rem !important;
-          box-shadow: inset 2px 0 0 rgba(180, 138, 90, 0.4);
+          transform: translateX(4px);
+        }
+        .admin-sidebar button.active {
+          box-shadow: inset 0 0 0 1px rgba(199, 160, 108, 0.25), 0 8px 20px rgba(26, 20, 17, 0.15) !important;
         }
         .admin-sidebar button:hover .tab-btn-icon {
           transform: scale(1.1) rotate(5deg) !important;
           color: var(--accent-color) !important;
         }
 
+        .kpi-shimmer-strip {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 3px;
+          width: 100%;
+          background: linear-gradient(90deg, transparent 0%, #c7a06c 50%, transparent 100%);
+          background-size: 200% 100%;
+          animation: kpiShimmerSweep 3s infinite linear;
+        }
+        @keyframes kpiShimmerSweep {
+          0% { background-position: -150% 0; }
+          100% { background-position: 150% 0; }
+        }
+
         .luxury-stat-card {
-          background-color: var(--card-bg);
-          border: 1px solid var(--border-color);
+          background-color: rgba(252, 248, 242, 0.65);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22);
           padding: 1.75rem;
-          border-radius: 8px;
+          border-radius: 22px;
           display: flex;
           align-items: flex-start;
           justify-content: space-between;
-          box-shadow: var(--shadow-subtle);
+          box-shadow: 0 10px 30px rgba(47, 41, 35, 0.04);
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+          position: relative;
+          overflow: hidden;
         }
         .luxury-stat-card:hover {
-          transform: translateY(-8px) !important;
+          transform: translateY(-6px) !important;
           box-shadow: 0 20px 40px rgba(47, 41, 35, 0.08) !important;
-          border-color: var(--accent-color) !important;
+          border-color: rgba(199, 160, 108, 0.45) !important;
+        }
+        .luxury-stat-card:hover .stat-icon-wrapper {
+          animation: iconPulse 1.2s infinite ease-in-out;
+          border-color: rgba(199, 160, 108, 0.8) !important;
+          box-shadow: 0 0 12px rgba(199, 160, 108, 0.3);
+        }
+        @keyframes iconPulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.1); }
+          100% { transform: scale(1); }
+        }
+
+        .node-breathing-outline {
+          animation: nodePulseBreathing 2s infinite ease-in-out;
+        }
+        @keyframes nodePulseBreathing {
+          0% { transform: scale(0.85); opacity: 0.8; }
+          50% { transform: scale(1.4); opacity: 0.2; }
+          100% { transform: scale(0.85); opacity: 0.8; }
+        }
+
+        .editorial-product-card {
+          background-color: rgba(252, 248, 242, 0.65);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22);
+          border-radius: 16px;
+          padding: 1.5rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .editorial-product-card:hover {
+          transform: translateY(-8px);
+          box-shadow: 0 15px 35px rgba(47, 41, 35, 0.08);
+          border-color: rgba(199, 160, 108, 0.45);
+        }
+        .editorial-product-card:hover .product-card-img {
+          transform: scale(1.05);
         }
 
         .chart-container-card {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 22px !important;
+          box-shadow: 0 10px 30px rgba(47, 41, 35, 0.04) !important;
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         .chart-container-card:hover {
-          box-shadow: 0 12px 30px rgba(47, 41, 35, 0.04) !important;
+          box-shadow: 0 12px 30px rgba(47, 41, 35, 0.06) !important;
         }
 
         .chart-trend-line {
@@ -2150,84 +2546,55 @@ export const AdminDashboard: React.FC = () => {
           }
         }
 
-        .chart-node-point {
-          transform-origin: center;
-          transform: scale(0);
-          animation: popChartPoint 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        @keyframes popChartPoint {
-          to {
-            transform: scale(1);
-          }
-        }
-
         .admin-table-row {
           transition: all 0.25s ease !important;
         }
         .admin-table-row:hover {
-          background-color: rgba(255, 255, 255, 0.5) !important;
-          box-shadow: inset 0 0 0 1px rgba(180, 138, 90, 0.15), 0 4px 12px rgba(47, 41, 35, 0.02) !important;
-        }
-
-        .product-btn-edit:hover {
-          color: var(--accent-color) !important;
-        }
-        .product-btn-edit:hover svg {
-          transform: scale(1.15) rotate(15deg);
-        }
-        .product-btn-delete:hover {
-          color: #D32F2F !important;
-        }
-        .product-btn-delete:hover svg {
-          transform: scale(1.15);
-        }
-
-        .luxury-input {
-          transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-          border: 1px solid var(--border-color) !important;
-          outline: none !important;
-        }
-        .luxury-input:focus {
-          border-color: var(--accent-color) !important;
-          box-shadow: 0 0 0 2px rgba(180, 138, 90, 0.15) !important;
-          background-color: #FFFFFF !important;
-        }
-
-        .image-upload-zone {
-          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        }
-        .image-upload-zone:hover {
-          border-color: var(--accent-color) !important;
-          background-color: #FFFFFF !important;
+          background-color: rgba(252, 248, 242, 0.85) !important;
+          box-shadow: inset 0 0 0 1px rgba(180, 138, 90, 0.1), 0 4px 12px rgba(47, 41, 35, 0.02) !important;
         }
 
         .order-luxury-row {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
+          padding: 1.75rem 2rem 2.25rem !important;
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         .order-luxury-row:hover {
           transform: translateX(6px) !important;
           border-left: 4px solid var(--accent-color) !important;
-          box-shadow: 0 10px 25px rgba(47,41,35,0.03) !important;
-          background-color: #FFFFFF !important;
+          box-shadow: 0 12px 30px rgba(47,41,35,0.05) !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
 
         .payment-luxury-row {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         .payment-luxury-row:hover {
           transform: translateY(-4px) !important;
-          box-shadow: 0 10px 25px rgba(47,41,35,0.03) !important;
+          box-shadow: 0 12px 30px rgba(47,41,35,0.05) !important;
           border-color: var(--accent-color) !important;
-          background-color: #FFFFFF !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
 
         .luxury-collection-card {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         .luxury-collection-card:hover {
           transform: translateY(-6px) !important;
           box-shadow: 0 15px 35px rgba(47, 41, 35, 0.05) !important;
           border-color: var(--accent-color) !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
         .luxury-collection-card:hover .collection-img-wrap img {
           transform: scale(1.05) !important;
@@ -2238,42 +2605,59 @@ export const AdminDashboard: React.FC = () => {
           border-color: #D32F2F !important;
         }
 
+        .luxury-review-card {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
         .luxury-review-card:hover {
           border-color: var(--accent-color) !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
-        .review-stars-wrap svg {
-          transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        .luxury-input {
+          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          background-color: rgba(255, 255, 255, 0.45) !important;
+          backdrop-filter: blur(5px) !important;
+          outline: none !important;
+          border-radius: 8px !important;
         }
-        .review-stars-wrap svg:nth-child(1) { transition-delay: 0ms; }
-        .review-stars-wrap svg:nth-child(2) { transition-delay: 30ms; }
-        .review-stars-wrap svg:nth-child(3) { transition-delay: 60ms; }
-        .review-stars-wrap svg:nth-child(4) { transition-delay: 90ms; }
-        .review-stars-wrap svg:nth-child(5) { transition-delay: 120ms; }
-        .luxury-review-card:hover .review-stars-wrap svg {
-          transform: scale(1.15) rotate(5deg);
+        .luxury-input:focus {
+          border-color: var(--accent-color) !important;
+          box-shadow: 0 0 0 3px rgba(199, 160, 108, 0.25) !important;
+          background-color: #FFFFFF !important;
         }
-        .btn-curate-approve:hover {
-          background-color: var(--accent-color) !important;
-          color: #FFFFFF !important;
+
+        .luxury-settings-block {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+          box-shadow: var(--shadow-subtle) !important;
         }
-        .btn-curate-reject:hover {
-          background-color: #D32F2F !important;
-          color: #FFFFFF !important;
-        }
-        .btn-review-delete:hover {
-          color: #D32F2F !important;
-          transform: scale(1.15);
+        .luxury-settings-block:hover {
+          transform: translateY(-4px) !important;
+          box-shadow: 0 12px 30px rgba(47, 41, 35, 0.04) !important;
+          border-color: var(--accent-color) !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
 
         .luxury-announcement-card {
+          background-color: rgba(252, 248, 242, 0.65) !important;
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(199, 160, 108, 0.22) !important;
+          border-radius: 16px !important;
           transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
-          border-left: 3px solid transparent !important;
         }
         .luxury-announcement-card:hover {
           transform: translateY(-4px) !important;
           box-shadow: 0 12px 30px rgba(47, 41, 35, 0.04) !important;
           border-color: var(--accent-color) !important;
-          border-left-color: var(--accent-color) !important;
+          background-color: rgba(252, 248, 242, 0.8) !important;
         }
 
         .btn-publish-ann {
@@ -2287,7 +2671,7 @@ export const AdminDashboard: React.FC = () => {
           left: -100%;
           width: 50%;
           height: 100%;
-          background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+          background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
           transform: skewX(-25deg);
           transition: none;
         }
@@ -2296,14 +2680,25 @@ export const AdminDashboard: React.FC = () => {
           transition: all 0.6s ease;
         }
 
-        .luxury-settings-block {
-          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
-          box-shadow: var(--shadow-subtle) !important;
+        .btn-primary {
+          position: relative;
+          overflow: hidden;
+          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
-        .luxury-settings-block:hover {
-          transform: translateY(-4px) !important;
-          box-shadow: 0 12px 30px rgba(47, 41, 35, 0.04) !important;
-          border-color: var(--accent-color) !important;
+        .btn-primary::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 50%;
+          height: 100%;
+          background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+          transform: skewX(-25deg);
+          transition: none;
+        }
+        .btn-primary:hover::after {
+          left: 150%;
+          transition: all 0.6s ease;
         }
 
         @keyframes fadeIn {
