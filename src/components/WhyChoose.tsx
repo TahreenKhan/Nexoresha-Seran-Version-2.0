@@ -230,9 +230,9 @@ export const WhyChoose: React.FC = () => {
   return (
     <section 
       style={{
-        padding: '7.5rem 0',
+        padding: '7.5rem 0 3rem 0',
         backgroundColor: '#E9DFD0',
-        borderBottom: '1px solid var(--border-color)'
+        borderBottom: '1px solid rgba(185, 145, 95, 0.25)'
       }}
     >
       <div className="container">

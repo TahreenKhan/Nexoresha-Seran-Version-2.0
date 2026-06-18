@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Star, Pin } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
+import { motion } from 'framer-motion';
 
 export const Reviews: React.FC = () => {
   const { reviews, addReview, homepageContent } = useApp();
@@ -33,7 +34,7 @@ export const Reviews: React.FC = () => {
     <section 
       id="reviews" 
       style={{
-        padding: '7.5rem 0',
+        padding: '5.5rem 0 6rem 0',
         backgroundColor: '#E9DFD0',
         borderBottom: '1px solid var(--border-color)'
       }}
@@ -42,7 +43,7 @@ export const Reviews: React.FC = () => {
         {/* Section Header */}
         <div style={{
           textAlign: 'center',
-          marginBottom: '4.5rem',
+          marginBottom: '3.5rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -56,14 +57,13 @@ export const Reviews: React.FC = () => {
           />
         </div>
 
-
         {/* Review Cards Grid */}
         <div 
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
             gap: '2rem',
-            marginBottom: '6rem'
+            marginBottom: '3.5rem'
           }}
           className="reviews-grid"
         >
@@ -158,38 +158,68 @@ export const Reviews: React.FC = () => {
           ))}
         </div>
 
-        {/* Add Review Form Box */}
-        <div 
+        {/* Share Your Experience Form Box */}
+        <motion.div 
+          whileHover={{ 
+            y: -6, 
+            boxShadow: "0 40px 80px rgba(58, 46, 37, 0.12)", 
+            borderColor: "rgba(185, 145, 95, 0.3)" 
+          }}
           style={{
             maxWidth: '650px',
             margin: '0 auto',
-            backgroundColor: 'var(--card-bg)',
-            border: '1px solid var(--border-color)',
+            backgroundColor: 'rgba(252, 248, 242, 0.75)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            border: '1px solid rgba(185, 145, 95, 0.2)',
+            borderRadius: '28px',
             padding: '3.5rem 3rem',
-            boxShadow: 'var(--shadow-medium)'
+            boxShadow: '0 30px 60px rgba(58, 46, 37, 0.08)',
+            position: 'relative',
+            overflow: 'hidden',
+            transition: 'border-color 0.4s ease, box-shadow 0.4s ease'
           }}
           className="review-form-box"
         >
-          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+          {/* Subtle Tactile Texture Overlay (3% opacity) */}
+          <div 
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: 0.03,
+              backgroundImage: 'radial-gradient(circle, #B9915F 1px, transparent 1px)',
+              backgroundSize: '16px 16px',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}
+          />
+
+          <div style={{ textAlign: 'center', marginBottom: '2.5rem', position: 'relative', zIndex: 2 }}>
             <h3 style={{
               fontFamily: 'var(--font-serif)',
-              fontSize: '1.6rem',
+              fontSize: '1.65rem',
               color: 'var(--text-primary)',
               textTransform: 'uppercase',
-              letterSpacing: '0.05em'
+              letterSpacing: '0.06em',
+              margin: 0
             }}>
               Share Your Experience
             </h3>
             <p style={{
               fontSize: '0.85rem',
               color: 'var(--text-muted)',
-              marginTop: '0.5rem'
+              marginTop: '0.6rem',
+              lineHeight: 1.5,
+              margin: 0
             }}>
               Your feedback helps us continue crafting premium, unforgettable products.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'relative', zIndex: 2 }}>
             {/* Input Name */}
             <div>
               <label htmlFor="rev-name" style={{ color: 'var(--text-muted)' }}>Full Name</label>
@@ -199,12 +229,8 @@ export const Reviews: React.FC = () => {
                 placeholder="e.g. Isabella Mercer"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                style={{ 
-                  width: '100%', 
-                  backgroundColor: '#FFFFFF', 
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-color)'
-                }}
+                className="luxury-input"
+                style={{ width: '100%' }}
                 required
               />
             </div>
@@ -212,9 +238,10 @@ export const Reviews: React.FC = () => {
             {/* Rating Star Selection */}
             <div>
               <label style={{ color: 'var(--text-muted)' }}>Select Rating</label>
-              <div style={{ display: 'flex', gap: '0.5rem', margin: '0.5rem 0' }}>
+              <div style={{ display: 'flex', gap: '0.25rem', margin: '0.5rem 0' }}>
                 {Array.from({ length: 5 }).map((_, i) => {
                   const starVal = i + 1;
+                  const isActive = (hoverRating !== null ? starVal <= hoverRating : starVal <= rating);
                   return (
                     <button
                       key={i}
@@ -222,18 +249,16 @@ export const Reviews: React.FC = () => {
                       onClick={() => setRating(starVal)}
                       onMouseEnter={() => setHoverRating(starVal)}
                       onMouseLeave={() => setHoverRating(null)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: 'var(--accent-color)',
-                        padding: '0.25rem'
-                      }}
+                      className="star-btn"
                     >
                       <Star 
-                        size={24}
-                        fill={(hoverRating !== null ? starVal <= hoverRating : starVal <= rating) ? 'var(--accent-color)' : 'none'}
+                        size={22}
+                        fill={isActive ? '#B9915F' : 'none'}
+                        stroke={isActive ? '#B9915F' : '#B9915F'}
                         strokeWidth={1.5}
+                        style={{
+                          filter: isActive ? 'drop-shadow(0 0 4px rgba(185, 145, 95, 0.25))' : 'none'
+                        }}
                       />
                     </button>
                   );
@@ -250,13 +275,8 @@ export const Reviews: React.FC = () => {
                 placeholder="Write your fragrance thoughts here..."
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                style={{ 
-                  width: '100%', 
-                  backgroundColor: '#FFFFFF', 
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-color)',
-                  resize: 'vertical' 
-                }}
+                className="luxury-input"
+                style={{ width: '100%', resize: 'vertical' }}
                 required
               />
             </div>
@@ -279,13 +299,13 @@ export const Reviews: React.FC = () => {
             {/* Submit Button */}
             <button 
               type="submit" 
-              className="btn-primary"
-              style={{ alignSelf: 'center', padding: '1rem 3rem', marginTop: '1rem' }}
+              className="btn-luxury-submit"
+              style={{ alignSelf: 'center', marginTop: '1rem' }}
             >
               Submit Review
             </button>
           </form>
-        </div>
+        </motion.div>
       </div>
 
       <style>{`
@@ -308,6 +328,95 @@ export const Reviews: React.FC = () => {
         .review-card-light:hover .review-stars-wrap svg {
           transform: scale(1.15) rotate(5deg);
         }
+        
+        /* Luxury Form Box Styles */
+        .luxury-input {
+          background-color: rgba(255, 255, 255, 0.5) !important;
+          border: 1px solid rgba(185, 145, 95, 0.15) !important;
+          border-radius: 16px !important;
+          padding: 1rem 1.25rem !important;
+          font-family: var(--font-sans) !important;
+          font-size: 0.9rem !important;
+          color: var(--text-primary) !important;
+          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+          box-shadow: inset 0 1px 4px rgba(58, 46, 37, 0.03) !important;
+          outline: none !important;
+        }
+        .luxury-input:focus {
+          background-color: #FFFFFF !important;
+          border-color: #B9915F !important;
+          box-shadow: 0 0 15px rgba(185, 145, 95, 0.15), inset 0 1px 4px rgba(58, 46, 37, 0.03) !important;
+        }
+        
+        .star-btn {
+          background: none !important;
+          border: none !important;
+          cursor: pointer !important;
+          color: #B9915F !important;
+          padding: 0.35rem !important;
+          transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+        .star-btn:hover {
+          transform: scale(1.22) !important;
+        }
+        .star-btn svg {
+          transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease !important;
+        }
+        .star-btn:hover svg {
+          filter: drop-shadow(0 0 5px rgba(185, 145, 95, 0.45)) !important;
+        }
+        
+        .btn-luxury-submit {
+          position: relative !important;
+          overflow: hidden !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          background: linear-gradient(135deg, #3A2E25 0%, #2F2923 100%) !important;
+          color: #FCF8F2 !important;
+          border: 1px solid #B9915F !important;
+          border-radius: 16px !important;
+          padding: 1.1rem 3rem !important;
+          font-family: var(--font-sans) !important;
+          font-weight: 500 !important;
+          font-size: 0.8rem !important;
+          letter-spacing: 0.2em !important;
+          text-transform: uppercase !important;
+          cursor: pointer !important;
+          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+          box-shadow: 0 4px 15px rgba(58, 46, 37, 0.1) !important;
+          outline: none !important;
+        }
+        .btn-luxury-submit:hover {
+          background: linear-gradient(135deg, #4E3F33 0%, #3A2E25 100%) !important;
+          box-shadow: 0 8px 30px rgba(185, 145, 95, 0.25) !important;
+          transform: translateY(-2px) !important;
+        }
+        .btn-luxury-submit::after {
+          content: '' !important;
+          position: absolute !important;
+          top: 0 !important;
+          left: -150% !important;
+          width: 100% !important;
+          height: 100% !important;
+          background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.16) 50%,
+            rgba(255, 255, 255, 0) 100%
+          ) !important;
+          transform: skewX(-25deg) !important;
+        }
+        .btn-luxury-submit:hover::after {
+          animation: luxuryShine 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite !important;
+        }
+        .btn-luxury-submit:active {
+          transform: translateY(0px) scale(0.98) !important;
+        }
+
         @media (max-width: 992px) {
           .reviews-grid {
             grid-template-columns: repeat(2, 1fr) !important;
