@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Star, Pin } from 'lucide-react';
+import { SectionHeader } from './SectionHeader';
 
 export const Reviews: React.FC = () => {
   const { reviews, addReview, homepageContent } = useApp();
@@ -47,33 +48,14 @@ export const Reviews: React.FC = () => {
           alignItems: 'center',
           gap: '1rem'
         }}>
-          <span style={{
-            fontSize: '0.8rem',
-            color: 'var(--accent-color)',
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-            fontWeight: 600
-          }}>
-            {homepageContent.reviewsHeader.tagline}
-          </span>
-          <h2 style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '2.5rem',
-            color: 'var(--text-primary)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em'
-          }}>
-            {homepageContent.reviewsHeader.title}
-          </h2>
-          <p style={{
-            fontSize: '0.95rem',
-            color: 'var(--text-muted)',
-            maxWidth: '500px',
-            lineHeight: '1.6'
-          }}>
-            {homepageContent.reviewsHeader.description}
-          </p>
+          <SectionHeader 
+            align="center" 
+            eyebrow={homepageContent.reviewsHeader.tagline} 
+            title={homepageContent.reviewsHeader.title} 
+            description={homepageContent.reviewsHeader.description} 
+          />
         </div>
+
 
         {/* Review Cards Grid */}
         <div 

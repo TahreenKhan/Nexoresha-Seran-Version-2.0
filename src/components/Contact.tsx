@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MessageSquare, Mail, MapPin, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SectionHeader } from './SectionHeader';
 
 export const Contact: React.FC = () => {
   const { homepageContent } = useApp();
@@ -47,33 +48,14 @@ export const Contact: React.FC = () => {
           alignItems: 'center',
           gap: '1rem'
         }}>
-          <span style={{
-            fontSize: '0.8rem',
-            color: 'var(--accent-color)',
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-            fontWeight: 600
-          }}>
-            CONNECT WITH US
-          </span>
-          <h2 style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '2.5rem',
-            color: 'var(--text-primary)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em'
-          }}>
-            Get In Touch
-          </h2>
-          <p style={{
-            fontSize: '0.95rem',
-            color: 'var(--text-muted)',
-            maxWidth: '500px',
-            lineHeight: '1.6'
-          }}>
-            Reach out to our global concierge desk for bespoke orders or fragrance consultations.
-          </p>
+          <SectionHeader 
+            align="center" 
+            eyebrow="CONNECT WITH US" 
+            title="Get In Touch" 
+            description="Reach out to our global concierge desk for bespoke orders or fragrance consultations." 
+          />
         </div>
+
 
         {/* Form & Info Flex Grid */}
         <div 

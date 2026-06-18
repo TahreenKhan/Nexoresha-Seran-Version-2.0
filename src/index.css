@@ -581,3 +581,23 @@ label {
   }
 }
 
+/* Section Header Luxury Motion & Detailing */
+.luxury-sec-header {
+  cursor: default;
+}
+
+.luxury-sec-header h2 {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.4s ease;
+}
+
+.luxury-sec-header:hover h2 {
+  transform: translateY(-1px);
+  text-shadow: 0 4px 12px rgba(185, 145, 95, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+.luxury-sec-header:hover .luxury-sec-divider {
+  background-color: #CBB08C !important;
+  transform: scaleX(1.06);
+}
+
+

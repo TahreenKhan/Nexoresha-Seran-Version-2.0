@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, Clock, Gift, Globe } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SectionHeader } from './SectionHeader';
 
 export const WhyChoose: React.FC = () => {
   const { homepageContent } = useApp();
@@ -37,33 +38,14 @@ export const WhyChoose: React.FC = () => {
           alignItems: 'center',
           gap: '1rem'
         }}>
-          <span style={{
-            fontSize: '0.8rem',
-            color: 'var(--accent-color)',
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-            fontWeight: 600
-          }}>
-            {tagline}
-          </span>
-          <h2 style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '2.5rem',
-            color: 'var(--text-primary)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em'
-          }}>
-            {title}
-          </h2>
-          <p style={{
-            fontSize: '0.95rem',
-            color: 'var(--text-muted)',
-            maxWidth: '500px',
-            lineHeight: '1.6'
-          }}>
-            {description}
-          </p>
+          <SectionHeader 
+            align="center" 
+            eyebrow={tagline} 
+            title={title} 
+            description={description} 
+          />
         </div>
+
 
         {/* Cards Grid */}
         <div 
