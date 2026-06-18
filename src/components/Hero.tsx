@@ -1,8 +1,42 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const Hero: React.FC = () => {
   const { navigateTo } = useApp();
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!sectionRef.current) return;
+      const { clientX, clientY } = e;
+      const { left, top, width, height } = sectionRef.current.getBoundingClientRect();
+      
+      const x = ((clientX - left) / width) * 2 - 1;
+      const y = ((clientY - top) / height) * 2 - 1;
+      
+      sectionRef.current.style.setProperty('--mouse-x', x.toFixed(3));
+      sectionRef.current.style.setProperty('--mouse-y', y.toFixed(3));
+    };
+
+    const handleMouseLeave = () => {
+      if (!sectionRef.current) return;
+      sectionRef.current.style.setProperty('--mouse-x', '0');
+      sectionRef.current.style.setProperty('--mouse-y', '0');
+    };
+
+    const el = sectionRef.current;
+    if (el) {
+      el.addEventListener('mousemove', handleMouseMove);
+      el.addEventListener('mouseleave', handleMouseLeave);
+    }
+
+    return () => {
+      if (el) {
+        el.removeEventListener('mousemove', handleMouseMove);
+        el.removeEventListener('mouseleave', handleMouseLeave);
+      }
+    };
+  }, []);
 
   const handleDiscoverClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -13,6 +47,7 @@ export const Hero: React.FC = () => {
   return (
     <section 
       id="hero"
+      ref={sectionRef}
       style={{
         height: '100vh',
         position: 'relative',
@@ -57,6 +92,35 @@ export const Hero: React.FC = () => {
         }}
       />
 
+      {/* Giant Background Emblem (z-index: 1) */}
+      <div 
+        className="hero-emblem-container"
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate3d(calc(-50% + var(--mouse-x) * 8px), calc(-50% + var(--mouse-y) * 8px), 0)',
+          transition: 'transform 1s cubic-bezier(0.22, 1, 0.36, 1)',
+          zIndex: 1,
+          width: '450px',
+          height: '450px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none'
+        }}
+      >
+        <div className="hero-emblem-glow-wrap">
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            viewBox="0 0 48 46" 
+            style={{ width: '100%', height: '100%' }}
+          >
+            <path fill="#A67C52" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0-3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" />
+          </svg>
+        </div>
+      </div>
+
       {/* Hero content container (z-index: 2) */}
       <div 
         className="container animate-fade-in" 
@@ -84,41 +148,56 @@ export const Hero: React.FC = () => {
           THE ART OF EXTRAORDINARY ESSENCE
         </span>
 
-        <h1 
-          style={{
-            fontSize: 'calc(2.5rem + 2.5vw)',
-            lineHeight: '1.1',
-            color: '#2D2D2D',
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-            fontFamily: 'var(--font-serif)'
+        <div 
+          style={{ 
+            transform: 'translate3d(calc(var(--mouse-x) * 4px), calc(var(--mouse-y) * 4px), 0)', 
+            transition: 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)' 
           }}
         >
-          NEXORESHA SERAN
-        </h1>
+          <h1 
+            className="hero-heading"
+            style={{
+              fontSize: 'calc(2.5rem + 2.5vw)',
+              lineHeight: '1.1',
+              textTransform: 'uppercase',
+              fontFamily: 'var(--font-serif)'
+            }}
+          >
+            NEXORESHA SERAN
+          </h1>
+        </div>
 
-        <h2 
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: 'calc(1.2rem + 0.5vw)',
-            fontStyle: 'italic',
-            color: '#2D2D2D',
-            fontWeight: 300,
+        <div 
+          style={{ 
+            transform: 'translate3d(calc(var(--mouse-x) * 2px), calc(var(--mouse-y) * 2px), 0)', 
+            transition: 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
             marginTop: '-0.5rem'
           }}
         >
-          Crafted For The Unforgettable
-        </h2>
+          <h2 
+            className="hero-subtitle"
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: 'calc(1.2rem + 0.5vw)',
+              fontStyle: 'italic',
+              color: '#2D2D2D',
+              fontWeight: 300
+            }}
+          >
+            Crafted For The Unforgettable
+          </h2>
+        </div>
 
         <p 
+          className="hero-description"
           style={{
             fontSize: '1rem',
-            color: '#2D2D2D', // fully readable primary text color
+            color: '#2D2D2D',
             lineHeight: '1.8',
             maxWidth: '550px',
             fontFamily: 'var(--font-sans)',
             fontWeight: 500,
-            textShadow: '0 1px 4px rgba(252, 252, 250, 0.8)' // micro subtle contrast boost
+            textShadow: '0 1px 4px rgba(252, 252, 250, 0.8)'
           }}
         >
           Luxury fragrances that define presence, elegance and identity.
@@ -154,6 +233,106 @@ export const Hero: React.FC = () => {
       </div>
 
       <style>{`
+        #hero {
+          --mouse-x: 0;
+          --mouse-y: 0;
+        }
+
+        .hero-heading {
+          background: linear-gradient(
+            to right,
+            #2D2D2D 0%,
+            #2D2D2D 35%,
+            #C5A880 50%,
+            #2D2D2D 65%,
+            #2D2D2D 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: luxuryReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards, goldSweep 10s ease infinite;
+          filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.08));
+          will-change: transform, opacity, filter, letter-spacing;
+        }
+
+        @keyframes luxuryReveal {
+          0% {
+            opacity: 0;
+            filter: blur(8px) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.08));
+            letter-spacing: 18px;
+          }
+          100% {
+            opacity: 1;
+            filter: blur(0) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.08));
+            letter-spacing: 0.1em;
+          }
+        }
+
+        @keyframes goldSweep {
+          0% {
+            background-position: -100% 0;
+          }
+          20% {
+            background-position: 100% 0;
+          }
+          100% {
+            background-position: 100% 0;
+          }
+        }
+
+        .hero-subtitle {
+          opacity: 0;
+          transform: translateY(15px);
+          animation: subtitleReveal 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation-delay: 0.8s;
+          text-shadow: 0 2px 10px rgba(0,0,0,0.05);
+          will-change: transform, opacity;
+        }
+
+        @keyframes subtitleReveal {
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .hero-description {
+          opacity: 0;
+          animation: fadeInDescription 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation-delay: 1.2s;
+          will-change: opacity;
+        }
+
+        @keyframes fadeInDescription {
+          to {
+            opacity: 1;
+          }
+        }
+
+        .hero-emblem-glow-wrap {
+          width: 100%;
+          height: 100%;
+          opacity: 0.05;
+          animation: emblemGlow 6s ease-in-out infinite;
+          will-change: filter, opacity;
+        }
+
+        @keyframes emblemGlow {
+          0% {
+            filter: brightness(100%);
+            opacity: 0.05;
+          }
+          50% {
+            filter: brightness(108%);
+            opacity: 0.075;
+          }
+          100% {
+            filter: brightness(100%);
+            opacity: 0.05;
+          }
+        }
+
         .hero-btn-primary, .hero-btn-secondary {
           background-color: #FCFCFA !important;
           color: #2D2D2D !important;
