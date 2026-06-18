@@ -8,6 +8,7 @@ import { Products } from './pages/Products';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { ProductDetailsModal } from './components/ProductDetailsModal';
 import type { Perfume } from './data/perfumes';
+import { AnimatePresence } from 'framer-motion';
 import './App.css';
 
 const MainAppContent: React.FC = () => {
@@ -40,12 +41,14 @@ const MainAppContent: React.FC = () => {
       <CartDrawer />
 
       {/* Inspect Item Details Modal Overlay */}
-      {activePerfume && (
-        <ProductDetailsModal 
-          perfume={activePerfume} 
-          onClose={() => setActivePerfume(null)} 
-        />
-      )}
+      <AnimatePresence>
+        {activePerfume && (
+          <ProductDetailsModal 
+            perfume={activePerfume} 
+            onClose={() => setActivePerfume(null)} 
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -370,3 +370,144 @@ label {
     gap: 1.5rem;
   }
 }
+
+/* Luxury Glass Note Cards */
+.glass-note-card {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #E3D5C4;
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 4px 15px rgba(58, 46, 37, 0.02);
+}
+
+.glass-note-card:hover {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: #B9915F;
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(185, 145, 95, 0.15);
+}
+
+/* Luxury Add to Cart CTA with Sweep Shine Animation */
+.btn-luxury-cart {
+  position: relative;
+  overflow: hidden;
+  background-color: #3A2E25 !important;
+  color: #FCF8F2 !important;
+  border: 1px solid #B9915F !important;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(58, 46, 37, 0.10);
+}
+
+.btn-luxury-cart:hover {
+  background-color: #4E3F33 !important;
+  border-color: #B9915F !important;
+  box-shadow: 0 8px 30px rgba(185, 145, 95, 0.30);
+  transform: translateY(-2px);
+}
+
+.btn-luxury-cart::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: none;
+}
+
+.btn-luxury-cart:hover::after {
+  animation: luxuryShine 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes luxuryShine {
+  0% {
+    left: -150%;
+  }
+  50%, 100% {
+    left: 150%;
+  }
+}
+
+/* Luxury Storytelling Shimmer Headline */
+.shimmer-headline {
+  background: linear-gradient(
+    90deg,
+    #3A2E25 0%,
+    #3A2E25 35%,
+    #B9915F 50%,
+    #3A2E25 65%,
+    #3A2E25 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 7s ease-in-out infinite;
+  text-shadow: 0 0 16px rgba(185, 145, 95, 0.12), 0 2px 4px rgba(58, 46, 37, 0.04);
+}
+
+@keyframes textShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  30%, 100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Frosted Heritage Badge overlay */
+.frosted-heritage-badge {
+  background: rgba(252, 248, 242, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #E3D5C4;
+  border-radius: 10px;
+  padding: 0.8rem 1.4rem;
+  box-shadow: 0 10px 30px rgba(58, 46, 37, 0.06);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.frosted-heritage-badge:hover {
+  background: rgba(252, 248, 242, 0.9);
+  border-color: #B9915F;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 35px rgba(185, 145, 95, 0.15);
+}
+
+/* Luxury statistics items */
+.luxury-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem 0;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-stat-item:hover {
+  transform: translateY(-2px);
+}
