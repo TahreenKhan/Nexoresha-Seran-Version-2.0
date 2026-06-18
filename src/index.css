@@ -511,3 +511,73 @@ label {
 .luxury-stat-item:hover {
   transform: translateY(-2px);
 }
+
+/* Luxury Categories Discovery Styles */
+.categories-luxury-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2.5rem;
+}
+
+.category-large {
+  grid-column: span 6;
+}
+
+.category-medium {
+  grid-column: span 3;
+}
+
+.discover-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #FCF8F2;
+  padding-bottom: 4px;
+  margin-top: 1rem;
+  width: fit-content;
+}
+
+.discover-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: #B9915F;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.category-card:hover .discover-link::after {
+  width: 100%;
+}
+
+@media (max-width: 992px) {
+  .categories-luxury-grid {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 2rem !important;
+  }
+  .category-large {
+    grid-column: span 6 !important;
+  }
+  .category-medium {
+    grid-column: span 3 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .categories-luxury-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+  .category-large, .category-medium {
+    grid-column: span 1 !important;
+    height: 380px !important;
+  }
+}
+
