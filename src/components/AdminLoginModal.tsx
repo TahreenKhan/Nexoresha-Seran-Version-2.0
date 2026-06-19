@@ -9,7 +9,7 @@ interface AdminLoginModalProps {
 }
 
 export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClose }) => {
-  const { loginAdmin } = useApp();
+  const { loginAdmin, loginWithGoogle } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,21 +17,35 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    // Artificial premium delay for realism
-    setTimeout(() => {
-      const success = loginAdmin(email, password);
+    try {
+      const success = await loginAdmin(email, password);
       setIsLoading(false);
       if (success) {
         onClose();
       } else {
         setError('Invalid credentials. Please verify details and try again.');
       }
-    }, 1200);
+    } catch (err: any) {
+      setError(err?.message || 'An error occurred during verification.');
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError('');
+    setIsLoading(true);
+    try {
+      await loginWithGoogle();
+      // Since Google OAuth triggers redirect, we don't necessarily close the modal
+    } catch (err: any) {
+      setError(err?.message || 'An error occurred during Google Sign-in.');
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -238,6 +252,60 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
             ) : 'VERIFY & ENTER'}
           </button>
         </form>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          margin: '1.5rem 0',
+          gap: '1rem'
+        }}>
+          <div style={{ flex: 1, height: '1px', backgroundColor: '#E2E2DD' }} />
+          <span style={{ fontSize: '0.65rem', color: '#6D6D6D', letterSpacing: '0.15em', fontWeight: 600 }}>OR</span>
+          <div style={{ flex: 1, height: '1px', backgroundColor: '#E2E2DD' }} />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={isLoading}
+          style={{
+            width: '100%',
+            padding: '1rem',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '0.75rem',
+            border: '1px solid #A67C52',
+            backgroundColor: 'transparent',
+            color: '#2D2D2D',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            letterSpacing: '0.15em',
+            cursor: isLoading ? 'not-allowed' : 'pointer',
+            opacity: isLoading ? 0.7 : 1,
+            transition: 'all 0.3s cubic-bezier(0.25, 1, 0.5, 1)'
+          }}
+          onMouseEnter={(e) => {
+            if (!isLoading) {
+              e.currentTarget.style.backgroundColor = 'rgba(166, 124, 82, 0.05)';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!isLoading) {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.transform = 'none';
+            }
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.967v2.332C2.457 15.986 5.515 18 9 18z" fill="#34A853"/>
+            <path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707 0-.59.102-1.167.282-1.707V4.96H.967A8.996 8.996 0 000 9c0 1.452.348 2.827.967 4.04l2.997-2.333z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.32 0 2.507.454 3.44 1.347l2.58-2.58C13.46 1.077 11.424 0 9 0 5.515 0 2.457 2.014.967 4.96l2.997 2.333C4.672 5.164 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          CONTINUE WITH GOOGLE
+        </button>
 
           {/* Demo Credentials Info Box */}
           <div style={{

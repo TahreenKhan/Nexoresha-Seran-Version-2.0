@@ -1,5 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { PERFUMES, type Perfume } from '../data/perfumes';
+import { supabase, isSupabaseConfigured } from '../supabaseClient';
+
+export interface UserProfile {
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+}
+
 
 export interface CartItem {
   id: string;
@@ -137,11 +145,11 @@ interface AppContextType {
   isInWishlist: (id: string) => boolean;
   
   reviews: Review[];
-  addReview: (review: { name: string; rating: number; text: string }) => void;
-  approveReview: (id: string) => void;
-  rejectReview: (id: string) => void;
-  deleteReview: (id: string) => void;
-  togglePinReview: (id: string) => void;
+  addReview: (review: { name: string; rating: number; text: string }) => Promise<void>;
+  approveReview: (id: string) => Promise<void>;
+  rejectReview: (id: string) => Promise<void>;
+  deleteReview: (id: string) => Promise<void>;
+  togglePinReview: (id: string) => Promise<void>;
   
   currentRoute: string;
   navigateTo: (route: string) => void;
@@ -151,14 +159,16 @@ interface AppContextType {
 
   // Admin access state
   isAdmin: boolean;
-  loginAdmin: (email: string, password: string) => boolean;
-  logoutAdmin: () => void;
+  user: UserProfile | null;
+  loginAdmin: (email: string, password: string) => Promise<boolean>;
+  logoutAdmin: () => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
 
   // Product CRUD state
   products: PerfumeExtended[];
-  addProduct: (product: Omit<PerfumeExtended, 'id' | 'rating'>) => void;
-  updateProduct: (id: string, product: Partial<PerfumeExtended>) => void;
-  deleteProduct: (id: string) => void;
+  addProduct: (product: Omit<PerfumeExtended, 'id' | 'rating'>) => Promise<void>;
+  updateProduct: (id: string, product: Partial<PerfumeExtended>) => Promise<void>;
+  deleteProduct: (id: string) => Promise<void>;
 
   // Orders state
   orders: Order[];
@@ -168,19 +178,19 @@ interface AppContextType {
 
   // Collections state
   collections: Collection[];
-  addCollection: (collection: Omit<Collection, 'id'>) => void;
-  updateCollection: (id: string, collection: Partial<Collection>) => void;
-  deleteCollection: (id: string) => void;
+  addCollection: (collection: Omit<Collection, 'id'>) => Promise<void>;
+  updateCollection: (id: string, collection: Partial<Collection>) => Promise<void>;
+  deleteCollection: (id: string) => Promise<void>;
 
   // Announcements state
   announcements: Announcement[];
-  addAnnouncement: (announcement: Omit<Announcement, 'id'>) => void;
-  updateAnnouncement: (id: string, announcement: Partial<Announcement>) => void;
-  deleteAnnouncement: (id: string) => void;
+  addAnnouncement: (announcement: Omit<Announcement, 'id'>) => Promise<void>;
+  updateAnnouncement: (id: string, announcement: Partial<Announcement>) => Promise<void>;
+  deleteAnnouncement: (id: string) => Promise<void>;
 
   // Editable Homepage Content
   homepageContent: HomepageContent;
-  updateHomepageContent: (content: Partial<HomepageContent>) => void;
+  updateHomepageContent: (content: Partial<HomepageContent>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -446,6 +456,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return localStorage.getItem('seran_is_admin') === 'true';
   });
 
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    const stored = localStorage.getItem('seran_user');
+    return stored ? JSON.parse(stored) : null;
+  });
+
   // Products CRUD State
   const [products, setProducts] = useState<PerfumeExtended[]>(() => {
     const stored = localStorage.getItem('seran_products');
@@ -490,7 +505,100 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return INITIAL_HOMEPAGE_CONTENT;
   });
 
-  // Sync state to localStorage
+  // Load initial data from Supabase if configured
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    const loadData = async () => {
+      try {
+        const [
+          { data: pData },
+          { data: cData },
+          { data: aData },
+          { data: rData },
+          { data: hData }
+        ] = await Promise.all([
+          supabase.from('products').select('*').order('createdAt', { ascending: false }),
+          supabase.from('collections').select('*'),
+          supabase.from('announcements').select('*'),
+          supabase.from('reviews').select('*').order('createdAt', { ascending: false }),
+          supabase.from('homepage_content').select('content').eq('id', 'main').maybeSingle()
+        ]);
+
+        if (pData) setProducts(pData as PerfumeExtended[]);
+        if (cData) setCollections(cData as Collection[]);
+        if (aData) setAnnouncements(aData as Announcement[]);
+        if (rData) setReviews(rData as Review[]);
+        if (hData?.content) setHomepageContent(hData.content as HomepageContent);
+      } catch (err) {
+        console.error('Error loading data from Supabase:', err);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  // Listen to Supabase Auth Changes
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    // Check current session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const u = session?.user;
+      const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
+      if (u) {
+        setUser({
+          email: u.email || '',
+          name: u.user_metadata?.full_name,
+          avatarUrl: u.user_metadata?.avatar_url
+        });
+        if (u.email === adminEmail) {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } else {
+        setUser(null);
+        setIsAdmin(false);
+      }
+    });
+
+    // Listen to changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user;
+      const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
+      if (u) {
+        setUser({
+          email: u.email || '',
+          name: u.user_metadata?.full_name,
+          avatarUrl: u.user_metadata?.avatar_url
+        });
+        if (u.email === adminEmail) {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } else {
+        setUser(null);
+        setIsAdmin(false);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Sync user state to localStorage
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('seran_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('seran_user');
+    }
+  }, [user]);
+
+  // Sync state to localStorage (always runs as fallback/local cache)
   useEffect(() => {
     localStorage.setItem('seran_cart', JSON.stringify(cart));
   }, [cart]);
@@ -597,7 +705,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const isInWishlist = (id: string) => wishlist.includes(id);
 
   // Reviews operations
-  const addReview = (review: { name: string; rating: number; text: string }) => {
+  const addReview = async (review: { name: string; rating: number; text: string }) => {
     const newReview: Review = {
       id: 'r_' + Date.now(),
       name: review.name,
@@ -608,64 +716,156 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isPinned: false
     };
     setReviews((prev) => [newReview, ...prev]);
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('reviews').insert([newReview]);
+      if (error) console.error('Error inserting review:', error);
+    }
   };
 
-  const approveReview = (id: string) => {
+  const approveReview = async (id: string) => {
     setReviews((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status: 'approved' } : r))
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('reviews').update({ status: 'approved' }).eq('id', id);
+      if (error) console.error('Error approving review:', error);
+    }
   };
 
-  const rejectReview = (id: string) => {
+  const rejectReview = async (id: string) => {
     setReviews((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status: 'rejected' } : r))
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('reviews').update({ status: 'rejected' }).eq('id', id);
+      if (error) console.error('Error rejecting review:', error);
+    }
   };
 
-  const deleteReview = (id: string) => {
+  const deleteReview = async (id: string) => {
     setReviews((prev) => prev.filter((r) => r.id !== id));
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('reviews').delete().eq('id', id);
+      if (error) console.error('Error deleting review:', error);
+    }
   };
 
-  const togglePinReview = (id: string) => {
+  const togglePinReview = async (id: string) => {
+    let newPinnedVal = false;
     setReviews((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, isPinned: !r.isPinned } : r))
+      prev.map((r) => {
+        if (r.id === id) {
+          newPinnedVal = !r.isPinned;
+          return { ...r, isPinned: newPinnedVal };
+        }
+        return r;
+      })
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('reviews').update({ isPinned: newPinnedVal }).eq('id', id);
+      if (error) console.error('Error pinning review:', error);
+    }
   };
 
   // Admin access handlers
-  const loginAdmin = (email: string, password: string): boolean => {
+  const loginAdmin = async (email: string, password: string): Promise<boolean> => {
+    // Check local admin credentials override first (so admin@nexoresha.com / admin123 works immediately)
     if (email === 'admin@nexoresha.com' && password === 'admin123') {
       setIsAdmin(true);
+      setUser({
+        email: 'admin@nexoresha.com',
+        name: 'Maison Admin'
+      });
       return true;
+    }
+
+    if (isSupabaseConfigured()) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+      if (error) {
+        console.error('Login error:', error.message);
+        return false;
+      }
+      const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
+      if (data.user && data.user.email === adminEmail) {
+        setIsAdmin(true);
+        return true;
+      } else {
+        // Authenticated but not an admin, sign out
+        await supabase.auth.signOut();
+        return false;
+      }
     }
     return false;
   };
 
-  const logoutAdmin = () => {
+  const logoutAdmin = async () => {
     setIsAdmin(false);
+    setUser(null);
+    if (isSupabaseConfigured()) {
+      await supabase.auth.signOut();
+    }
     if (currentRoute === '/admin') {
       navigateTo('/');
     }
   };
 
+  const loginWithGoogle = async () => {
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        console.error('Google OAuth sign-in error:', error.message);
+      }
+    } else {
+      alert('Supabase is not configured yet. Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.');
+    }
+  };
+
   // Product CRUD Handlers
-  const addProduct = (product: Omit<PerfumeExtended, 'id' | 'rating'>) => {
+  const addProduct = async (product: Omit<PerfumeExtended, 'id' | 'rating'>) => {
     const newProduct: PerfumeExtended = {
       ...product,
       id: String(Date.now()),
       rating: 5.0
     };
     setProducts((prev) => [newProduct, ...prev]);
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('products').insert([newProduct]);
+      if (error) console.error('Error inserting product:', error);
+    }
   };
 
-  const updateProduct = (id: string, updatedFields: Partial<PerfumeExtended>) => {
+  const updateProduct = async (id: string, updatedFields: Partial<PerfumeExtended>) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p))
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('products').update(updatedFields).eq('id', id);
+      if (error) console.error('Error updating product:', error);
+    }
   };
 
-  const deleteProduct = (id: string) => {
+  const deleteProduct = async (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('products').delete().eq('id', id);
+      if (error) console.error('Error deleting product:', error);
+    }
   };
 
   // Order Handlers
@@ -693,49 +893,87 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Collections CRUD Handlers
-  const addCollection = (colData: Omit<Collection, 'id'>) => {
+  const addCollection = async (colData: Omit<Collection, 'id'>) => {
     const newCollection: Collection = {
       ...colData,
       id: 'c_' + Date.now()
     };
     setCollections((prev) => [...prev, newCollection]);
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('collections').insert([newCollection]);
+      if (error) console.error('Error inserting collection:', error);
+    }
   };
 
-  const updateCollection = (id: string, updatedFields: Partial<Collection>) => {
+  const updateCollection = async (id: string, updatedFields: Partial<Collection>) => {
     setCollections((prev) =>
       prev.map((c) => (c.id === id ? { ...c, ...updatedFields } : c))
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('collections').update(updatedFields).eq('id', id);
+      if (error) console.error('Error updating collection:', error);
+    }
   };
 
-  const deleteCollection = (id: string) => {
+  const deleteCollection = async (id: string) => {
     setCollections((prev) => prev.filter((c) => c.id !== id));
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('collections').delete().eq('id', id);
+      if (error) console.error('Error deleting collection:', error);
+    }
   };
 
   // Announcements Handlers
-  const addAnnouncement = (announceData: Omit<Announcement, 'id'>) => {
+  const addAnnouncement = async (announceData: Omit<Announcement, 'id'>) => {
     const newAnnounce: Announcement = {
       ...announceData,
       id: 'a_' + Date.now()
     };
     setAnnouncements((prev) => [...prev, newAnnounce]);
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('announcements').insert([newAnnounce]);
+      if (error) console.error('Error inserting announcement:', error);
+    }
   };
 
-  const updateAnnouncement = (id: string, updatedFields: Partial<Announcement>) => {
+  const updateAnnouncement = async (id: string, updatedFields: Partial<Announcement>) => {
     setAnnouncements((prev) =>
       prev.map((a) => (a.id === id ? { ...a, ...updatedFields } : a))
     );
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('announcements').update(updatedFields).eq('id', id);
+      if (error) console.error('Error updating announcement:', error);
+    }
   };
 
-  const deleteAnnouncement = (id: string) => {
+  const deleteAnnouncement = async (id: string) => {
     setAnnouncements((prev) => prev.filter((a) => a.id !== id));
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.from('announcements').delete().eq('id', id);
+      if (error) console.error('Error deleting announcement:', error);
+    }
   };
 
   // Homepage Content Handlers
-  const updateHomepageContent = (updatedContent: Partial<HomepageContent>) => {
-    setHomepageContent((prev) => ({
-      ...prev,
+  const updateHomepageContent = async (updatedContent: Partial<HomepageContent>) => {
+    const nextContent = {
+      ...homepageContent,
       ...updatedContent
-    }));
+    };
+    setHomepageContent(nextContent);
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase
+        .from('homepage_content')
+        .upsert({ id: 'main', content: nextContent });
+      if (error) console.error('Error updating homepage content:', error);
+    }
   };
 
   return (
@@ -764,8 +1002,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         searchQuery,
         setSearchQuery,
         isAdmin,
+        user,
         loginAdmin,
         logoutAdmin,
+        loginWithGoogle,
         products,
         addProduct,
         updateProduct,

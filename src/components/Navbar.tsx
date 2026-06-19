@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 
 export const Navbar: React.FC = () => {
-  const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, isAdmin, logoutAdmin } = useApp();
+  const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, isAdmin, logoutAdmin, user } = useApp();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isProfileOpen, setProfileOpen] = useState(false);
@@ -370,19 +370,21 @@ export const Navbar: React.FC = () => {
 
               {/* Header Section */}
               <div className="luxury-profile-header">
-                <div className="luxury-avatar-container">
-                  {isAdmin ? (
+                <div className="luxury-avatar-container" style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {user?.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.name || 'User'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : isAdmin ? (
                     <span className="luxury-avatar-initials">MA</span>
                   ) : (
                     <User size={18} style={{ color: '#B48A5A' }} />
                   )}
                 </div>
                 <div className="luxury-profile-meta">
-                  <h4 className="luxury-profile-title">
-                    {isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}
+                  <h4 className="luxury-profile-title" style={{ textTransform: 'uppercase', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    {user?.name || (isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS')}
                   </h4>
-                  <p className="luxury-profile-subtitle">
-                    {isAdmin ? 'Administrator Access' : 'Maison Guest Profile'}
+                  <p className="luxury-profile-subtitle" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '180px' }}>
+                    {user?.email || (isAdmin ? 'Administrator Access' : 'Maison Guest Profile')}
                   </p>
                   <span className="luxury-profile-badge">
                     {isAdmin ? 'VERIFIED ADMIN' : 'MEMBER PORTAL'}
@@ -395,7 +397,7 @@ export const Navbar: React.FC = () => {
 
               {/* Menu Items */}
               <div className="luxury-profile-menu">
-                {isAdmin ? (
+                {isAdmin && (
                   <>
                     <div 
                       onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
@@ -411,23 +413,27 @@ export const Navbar: React.FC = () => {
                       <span>Settings</span>
                       <span className="luxury-row-arrow">→</span>
                     </div>
-                    <div 
-                      onClick={() => { setProfileOpen(false); logoutAdmin(); }}
-                      className="luxury-profile-row luxury-logout-row"
-                    >
-                      <span>Logout</span>
-                      <span className="luxury-row-arrow">→</span>
-                    </div>
                   </>
+                )}
+                {user ? (
+                  <div 
+                    onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                    className="luxury-profile-row luxury-logout-row"
+                  >
+                    <span>Logout</span>
+                    <span className="luxury-row-arrow">→</span>
+                  </div>
                 ) : (
                   <>
-                    <div 
-                      onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
-                      className="luxury-profile-row"
-                    >
-                      <span>Member Login</span>
-                      <span className="luxury-row-arrow">→</span>
-                    </div>
+                    {!isAdmin && (
+                      <div 
+                        onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
+                        className="luxury-profile-row"
+                      >
+                        <span>Member Login</span>
+                        <span className="luxury-row-arrow">→</span>
+                      </div>
+                    )}
                     <div 
                       onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
                       className="luxury-profile-row"
