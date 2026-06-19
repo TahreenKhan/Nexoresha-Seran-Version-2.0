@@ -829,10 +829,10 @@ export const AdminDashboard: React.FC = () => {
           style={{
             position: 'absolute',
             top: '120px',
-            right: '-135px',
-            width: '135px',
-            height: '44px',
-            borderRadius: '0 30px 30px 0',
+            right: '-75px',
+            width: '75px',
+            height: '36px',
+            borderRadius: '0 20px 20px 0',
             backgroundColor: 'rgba(26, 20, 17, 0.96)',
             border: '1px solid rgba(199, 160, 108, 0.35)',
             borderLeft: 'none',
@@ -846,22 +846,22 @@ export const AdminDashboard: React.FC = () => {
             outline: 'none'
           }}
         >
-          <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', paddingLeft: '8px' }}>
-            STUDIO NAV
+          <span style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', paddingLeft: '4px' }}>
+            NAV
           </span>
           <ChevronRight 
-            size={14} 
+            size={12} 
             style={{ 
               transform: mobileMenuOpen ? 'rotate(180deg)' : 'none', 
               transition: 'transform 0.3s ease',
-              marginLeft: '4px'
+              marginLeft: '2px'
             }} 
           />
         </button>
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main style={{ flex: 1, padding: '3.5rem', overflowX: 'hidden' }}>
+      <main className="admin-main-content" style={{ flex: 1, padding: '3.5rem', overflowX: 'hidden' }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -883,7 +883,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Stat Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
+            <div className="admin-stat-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
               {[
                 { title: 'Total Revenue', value: totalPaidRevenue, prefix: '₹', suffix: '', desc: 'Paid transactions', icon: TrendingUp },
                 { title: 'Active Essences', value: activeProductsCount, prefix: '', suffix: '', desc: 'Displaying in shop', icon: Package },
@@ -1212,7 +1212,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem', borderTop: '1px solid rgba(199, 160, 108, 0.1)', paddingTop: '0.75rem' }}>
+                  <div className="product-card-actions" style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem', borderTop: '1px solid rgba(199, 160, 108, 0.1)', paddingTop: '0.75rem' }}>
                     <button
                       onClick={() => updateProduct(p.id, { isHidden: !p.isHidden })}
                       style={{
@@ -1433,6 +1433,7 @@ export const AdminDashboard: React.FC = () => {
                   >
                     {/* Header Row (Summary View) */}
                     <div 
+                      className="admin-order-summary-grid"
                       style={{ 
                         display: 'grid', 
                         gridTemplateColumns: '1.2fr 1.3fr 2fr 1.2fr 1.3fr 1.5fr 1.5fr', 
@@ -1545,7 +1546,7 @@ export const AdminDashboard: React.FC = () => {
                             gap: '1.5rem'
                           }}
                         >
-                          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '2.5rem' }}>
+                          <div className="admin-order-details-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '2.5rem' }}>
                             {/* Invoice Breakdown */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                               <h5 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', margin: 0 }}>
@@ -2107,7 +2108,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Reviews Ratings Breakdown & Sentiment Stats */}
-            <div style={{
+            <div className="admin-grid-2-skewed admin-card-responsive" style={{
               display: 'grid',
               gridTemplateColumns: '1.2fr 0.8fr',
               gap: '2.5rem',
@@ -2141,7 +2142,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               {/* Sentiment & Overview */}
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid rgba(199, 160, 108, 0.15)', paddingLeft: '2.5rem' }}>
+              <div className="admin-reviews-sentiment-col" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid rgba(199, 160, 108, 0.15)', paddingLeft: '2.5rem' }}>
                 <div>
                   <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', marginBottom: '1rem' }}>
                     Sentiment Quality
@@ -2173,7 +2174,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Reviews Cards Grid with layout shifting transitions */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}>
               <AnimatePresence mode="popLayout">
                 {reviews.map((rev) => (
                   <motion.div
@@ -2698,7 +2699,7 @@ export const AdminDashboard: React.FC = () => {
                   </button>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                     <div>
                       {renderSettingLabelWithReset('Story Title', () => setBrandStoryForm(prev => ({ ...prev, title: DEFAULTS.brandStory.title })))}
                       <input
@@ -2731,7 +2732,7 @@ export const AdminDashboard: React.FC = () => {
                       className="luxury-input"
                     />
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '1.5rem' }}>
+                  <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '1.5rem' }}>
                     <div>
                       {renderSettingLabelWithReset('Highlighted Quote Text', () => setBrandStoryForm(prev => ({ ...prev, mainQuote: DEFAULTS.brandStory.mainQuote })))}
                       <input
@@ -3032,7 +3033,7 @@ export const AdminDashboard: React.FC = () => {
                     RESET SECTION
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
+                <div className="admin-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
                   <div>
                     {renderSettingLabelWithReset('Primary Typography Font', () => setAppearanceFont(DEFAULTS.appearance.font))}
                     <select 
@@ -3158,7 +3159,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                   {/* WhatsApp */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                  <div className="admin-grid-2-skewed" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
                       {renderSettingLabelWithReset('WhatsApp URL', () => setSocialMediaForm(prev => ({ ...prev, whatsappUrl: DEFAULTS.social.whatsappUrl })))}
                       <input
@@ -3185,7 +3186,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
 
                   {/* Instagram */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                  <div className="admin-grid-2-skewed" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
                       {renderSettingLabelWithReset('Instagram URL', () => setSocialMediaForm(prev => ({ ...prev, instagramUrl: DEFAULTS.social.instagramUrl })))}
                       <input
@@ -3212,7 +3213,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
 
                   {/* YouTube */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                  <div className="admin-grid-2-skewed" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
                       {renderSettingLabelWithReset('YouTube URL', () => setSocialMediaForm(prev => ({ ...prev, youtubeUrl: DEFAULTS.social.youtubeUrl })))}
                       <input
@@ -3917,6 +3918,21 @@ export const AdminDashboard: React.FC = () => {
           }
           h2 {
             font-size: 1.8rem !important;
+          }
+          .luxury-stat-card {
+            padding: 1.25rem !important;
+            border-radius: 16px !important;
+          }
+          .editorial-product-card {
+            padding: 1rem !important;
+            gap: 1rem !important;
+          }
+          .product-card-actions {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+          }
+          .product-card-actions button {
+            font-size: 0.65rem !important;
           }
         }
 
