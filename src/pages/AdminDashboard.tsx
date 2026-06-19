@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp, type PerfumeExtended, type Order, type Announcement } from '../context/AppContext';
 import { 
   TrendingUp, Package, ShoppingCart, Star, Plus, Edit2, Trash2, Eye, EyeOff, X, 
-  Settings, Volume2, Layers, ChevronRight, Pin
+  Settings, Volume2, Layers, ChevronRight, Pin, LogOut, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -207,6 +207,50 @@ function StatusDropdown<T extends string>({
   );
 }
 
+const DEFAULTS = {
+  brandStory: {
+    title: "THE LEGEND OF NEXORESHA SERAN",
+    subtitle: "Crafting liquid emotions since 2012",
+    description: "Born in the historic alleys of Paris, Nexoresha Seran was founded with a uncompromising vision: to create perfumes that transcend time. We source rare, natural raw materials worldwide—from Cambodian Oud wood to Bulgarian damask rose essences. Each bottle is a hand-crafted work of art, designed to define presence, elegance, and identity.",
+    mainQuote: "A fragrance is the most intense form of memory. It is the unspoken signature of your presence.",
+    author: "Nexoresha Seran, Founder",
+    image1: "/signature_perfume.png",
+    image2: "/oud_perfume.png"
+  },
+  contactInfo: {
+    phone: "+33 1 42 68 53 00 (Immediate replies)",
+    email: "concierge@nexoreshaseran.com",
+    address: "Nexoresha Seran Flagship, 12 Rue de la Paix, Paris, France 75002",
+    hours: "Monday – Saturday: 10:00 AM – 8:00 PM CET | Sunday: Closed / Appointments Only"
+  },
+  storeTax: 18,
+  delivery: {
+    courierPartner: "Maison Express Logistics",
+    dispatchDuration: "24 - 48 Hours"
+  },
+  notifications: {
+    orderEmail: true,
+    lowStock: true,
+    whatsApp: false
+  },
+  appearance: {
+    font: 'Montserrat',
+    accent: 'Warm Champagne',
+    motion: 'Slow & Cinematic'
+  },
+  footer: {
+    aboutText: "A premium, luxury fragrance boutique focused on designing signature oud collections and bespoke perfumes that define presence, elegance, and identity."
+  },
+  social: {
+    whatsappUrl: "https://wa.me/33142685300",
+    whatsappEnabled: true,
+    instagramUrl: "https://instagram.com/nexoreshaseran",
+    instagramEnabled: true,
+    youtubeUrl: "https://youtube.com/c/nexoreshaseran",
+    youtubeEnabled: true
+  }
+};
+
 export const AdminDashboard: React.FC = () => {
   const {
     products, addProduct, updateProduct, deleteProduct,
@@ -214,8 +258,75 @@ export const AdminDashboard: React.FC = () => {
     collections, addCollection, updateCollection, deleteCollection,
     announcements, addAnnouncement, updateAnnouncement, deleteAnnouncement,
     reviews, approveReview, rejectReview, deleteReview, togglePinReview,
-    homepageContent, updateHomepageContent
+    homepageContent, updateHomepageContent, logoutAdmin
   } = useApp();
+
+  // Secure Delete/Reject Confirmation Modal State
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<(() => void) | null>(null);
+  const [confirmTitle, setConfirmTitle] = useState('');
+  const [confirmMessage, setConfirmMessage] = useState('');
+  const [confirmItemName, setConfirmItemName] = useState('');
+
+  const triggerConfirmation = (title: string, message: string, itemName: string, action: () => void) => {
+    setConfirmTitle(title);
+    setConfirmMessage(message);
+    setConfirmItemName(itemName);
+    setConfirmAction(() => action);
+    setConfirmOpen(true);
+  };
+
+
+
+  // Save Settings Confirmation Modal State
+  const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
+
+  const renderSettingLabelWithReset = (label: string, onReset: () => void) => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+      <label style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.8rem', fontWeight: 500 }}>{label}</label>
+      <button
+        type="button"
+        onClick={onReset}
+        style={{
+          background: 'none',
+          border: 'none',
+          color: 'var(--accent-color)',
+          fontSize: '0.65rem',
+          cursor: 'pointer',
+          padding: 0,
+          textDecoration: 'underline',
+          opacity: 0.8,
+          fontFamily: 'var(--font-sans)',
+          transition: 'opacity 0.2s'
+        }}
+        onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
+        onMouseLeave={(e) => e.currentTarget.style.opacity = '0.8'}
+      >
+        Reset to Default
+      </button>
+    </div>
+  );
+
+  // Controlled states for previously static Settings fields
+  const [storeTax, setStoreTax] = useState<number>(() => {
+    const cached = localStorage.getItem('seran_settings_store_tax');
+    return cached ? Number(cached) : DEFAULTS.storeTax;
+  });
+  const [courierPartner, setCourierPartner] = useState<string>(() => {
+    const cached = localStorage.getItem('seran_settings_courier_partner');
+    return cached ? cached : DEFAULTS.delivery.courierPartner;
+  });
+  const [dispatchDuration, setDispatchDuration] = useState<string>(() => {
+    const cached = localStorage.getItem('seran_settings_dispatch_duration');
+    return cached ? cached : DEFAULTS.delivery.dispatchDuration;
+  });
+
+  // Custom Category State for Announcements
+  const [customAnnCategory, setCustomAnnCategory] = useState('');
+
+  const [collectionDrafts, setCollectionDrafts] = useState<Record<string, { name: string; tagline: string; description: string }>>({});
+  const [updatingCollectionId, setUpdatingCollectionId] = useState<string | null>(null);
+  const [successCollectionId, setSuccessCollectionId] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
@@ -241,7 +352,6 @@ export const AdminDashboard: React.FC = () => {
 
   // Custom Image Upload Refs/States
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [savedCollectionId, setSavedCollectionId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   // Settings State
@@ -291,6 +401,39 @@ export const AdminDashboard: React.FC = () => {
   // Announcement Form State
   const [newAnnType, setNewAnnType] = useState<Announcement['type']>('New Launch');
   const [newAnnMsg, setNewAnnMsg] = useState('');
+
+  // Announcement Edit States
+  const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
+  const [editAnnMsg, setEditAnnMsg] = useState('');
+  const [editAnnType, setEditAnnType] = useState<string>('New Launch');
+  const [editCustomAnnCategory, setEditCustomAnnCategory] = useState('');
+
+  const startEditingAnnouncement = (ann: Announcement) => {
+    setEditingAnnId(ann.id);
+    setEditAnnMsg(ann.message);
+    const standardCategories = ['New Launch', 'Exclusive Collection', 'Luxury Drop', 'Seasonal Collection'];
+    if (standardCategories.includes(ann.type)) {
+      setEditAnnType(ann.type);
+      setEditCustomAnnCategory('');
+    } else {
+      setEditAnnType('Custom');
+      setEditCustomAnnCategory(ann.type);
+    }
+  };
+
+  const handleSaveAnnouncementEdit = async (id: string) => {
+    if (!editAnnMsg.trim()) return;
+    const finalType = editAnnType === 'Custom' ? (editCustomAnnCategory.trim() || 'Custom') : editAnnType;
+    try {
+      await updateAnnouncement(id, {
+        type: finalType,
+        message: editAnnMsg
+      });
+      setEditingAnnId(null);
+    } catch (err: any) {
+      alert(`Failed to update announcement: ${err.message}`);
+    }
+  };
 
   // Collection Form State
   const [cName, setCName] = useState('');
@@ -396,12 +539,15 @@ export const AdminDashboard: React.FC = () => {
   const handleAddAnnouncement = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAnnMsg.trim()) return;
+    const finalType = newAnnType === 'Custom' ? (customAnnCategory.trim() || 'Custom') : newAnnType;
     addAnnouncement({
-      type: newAnnType,
+      type: finalType,
       message: newAnnMsg,
       isActive: true
     });
     setNewAnnMsg('');
+    setCustomAnnCategory('');
+    setNewAnnType('New Launch');
   };
 
   const handleAddCollection = (e: React.FormEvent) => {
@@ -445,16 +591,13 @@ export const AdminDashboard: React.FC = () => {
       accent: appearanceAccent,
       motion: appearanceMotion
     }));
+    localStorage.setItem('seran_settings_store_tax', String(storeTax));
+    localStorage.setItem('seran_settings_courier_partner', courierPartner);
+    localStorage.setItem('seran_settings_dispatch_duration', dispatchDuration);
 
-    alert('Bespoke brand settings saved successfully.');
+    setSaveConfirmOpen(false);
   };
 
-  const showSavedIndicator = (id: string) => {
-    setSavedCollectionId(id);
-    setTimeout(() => {
-      setSavedCollectionId(null);
-    }, 1500);
-  };
 
   const onDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -642,6 +785,40 @@ export const AdminDashboard: React.FC = () => {
             );
           })}
         </nav>
+
+        <button
+          onClick={logoutAdmin}
+          style={{
+            marginTop: '2rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            width: '100%',
+            padding: '0.85rem 1.25rem',
+            background: 'rgba(211, 47, 47, 0.05)',
+            border: '1px solid rgba(211, 47, 47, 0.15)',
+            borderRadius: '30px',
+            cursor: 'pointer',
+            fontSize: '0.75rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            fontWeight: 600,
+            color: '#D32F2F',
+            textAlign: 'left',
+            transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(211, 47, 47, 0.1)';
+            e.currentTarget.style.transform = 'translateY(-1px)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(211, 47, 47, 0.05)';
+            e.currentTarget.style.transform = 'none';
+          }}
+        >
+          <LogOut size={16} strokeWidth={1.5} style={{ color: '#D32F2F' }} />
+          <span>LOGOUT</span>
+        </button>
       </aside>
 
       {/* MAIN CONTENT AREA */}
@@ -657,11 +834,13 @@ export const AdminDashboard: React.FC = () => {
             {/* TAB 1: OVERVIEW */}
             {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
-                At A Glance
-              </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Executive stats and sales summaries of Nexoresha Seran.</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
+                  At A Glance
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Executive stats and sales summaries of Nexoresha Seran.</p>
+              </div>
             </div>
 
             {/* Stat Cards */}
@@ -1040,7 +1219,12 @@ export const AdminDashboard: React.FC = () => {
                       <Edit2 size={14} /> Edit
                     </button>
                     <button
-                      onClick={() => { if(confirm('Delete ' + p.name + '?')) deleteProduct(p.id); }}
+                      onClick={() => triggerConfirmation(
+                        'Delete Product',
+                        'Are you sure you want to permanently remove this boutique essence from the catalog?',
+                        p.name,
+                        () => deleteProduct(p.id)
+                      )}
                       style={{
                         width: '36px',
                         height: '36px',
@@ -1520,7 +1704,9 @@ export const AdminDashboard: React.FC = () => {
 
             {/* Collections list */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-              {collections.map((col) => (
+              {collections.map((col) => {
+                const draft = collectionDrafts[col.id] || { name: col.name, tagline: col.tagline, description: col.description };
+                return (
                 <div
                   key={col.id}
                   style={{
@@ -1544,10 +1730,9 @@ export const AdminDashboard: React.FC = () => {
                         <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Collection Name</label>
                         <input
                           type="text"
-                          value={col.name}
+                          value={draft.name}
                           onChange={(e) => {
-                            updateCollection(col.id, { name: e.target.value });
-                            showSavedIndicator(col.id);
+                            setCollectionDrafts(prev => ({ ...prev, [col.id]: { ...draft, name: e.target.value } }));
                           }}
                           className="luxury-input"
                           style={{ width: '100%', padding: '0.65rem 0.85rem', backgroundColor: '#FFFFFF', borderRadius: '4px' }}
@@ -1557,10 +1742,9 @@ export const AdminDashboard: React.FC = () => {
                         <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Tagline</label>
                         <input
                           type="text"
-                          value={col.tagline}
+                          value={draft.tagline}
                           onChange={(e) => {
-                            updateCollection(col.id, { tagline: e.target.value });
-                            showSavedIndicator(col.id);
+                            setCollectionDrafts(prev => ({ ...prev, [col.id]: { ...draft, tagline: e.target.value } }));
                           }}
                           className="luxury-input"
                           style={{ width: '100%', padding: '0.65rem 0.85rem', backgroundColor: '#FFFFFF', borderRadius: '4px' }}
@@ -1571,40 +1755,78 @@ export const AdminDashboard: React.FC = () => {
                       <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Description</label>
                       <textarea
                         rows={2}
-                        value={col.description}
+                        value={draft.description}
                         onChange={(e) => {
-                          updateCollection(col.id, { description: e.target.value });
-                          showSavedIndicator(col.id);
+                          setCollectionDrafts(prev => ({ ...prev, [col.id]: { ...draft, description: e.target.value } }));
                         }}
                         onInput={autoResizeTextarea}
                         className="luxury-input"
                         style={{ width: '100%', padding: '0.65rem 0.85rem', backgroundColor: '#FFFFFF', overflow: 'hidden', borderRadius: '4px' }}
                       />
-                      {/* Auto-save indicator using AnimatePresence */}
-                      <AnimatePresence>
-                        {savedCollectionId === col.id && (
-                          <motion.span
-                            initial={{ opacity: 0, y: 5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -5 }}
-                            transition={{ duration: 0.3 }}
-                            style={{
-                              position: 'absolute',
-                              bottom: '-1.25rem',
-                              right: '0',
-                              fontSize: '0.65rem',
-                              color: 'var(--accent-color)',
-                              fontWeight: 600
-                            }}
-                          >
-                            ✓ Changes Saved
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
+
                     </div>
+                    <button
+                      type="button"
+                      disabled={updatingCollectionId === col.id}
+                      onClick={async () => {
+                        setUpdatingCollectionId(col.id);
+                        try {
+                          await updateCollection(col.id, draft);
+                          setSuccessCollectionId(col.id);
+                          setTimeout(() => {
+                            setSuccessCollectionId(null);
+                          }, 2000);
+                        } catch (err: any) {
+                          alert(`Failed to update collection: ${err.message || 'Unknown database policy check error. Please make sure you are logged in as admin via Google.'}`);
+                        } finally {
+                          setUpdatingCollectionId(null);
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        if (updatingCollectionId !== col.id && successCollectionId !== col.id) {
+                          e.currentTarget.style.backgroundColor = '#C49A6C';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (updatingCollectionId !== col.id && successCollectionId !== col.id) {
+                          e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                          e.currentTarget.style.transform = 'none';
+                        }
+                      }}
+                      style={{
+                        padding: '0.6rem 1.25rem',
+                        backgroundColor: successCollectionId === col.id 
+                          ? '#2E7D32' 
+                          : (updatingCollectionId === col.id ? '#6E6256' : 'var(--accent-color)'),
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: updatingCollectionId === col.id ? 'not-allowed' : 'pointer',
+                        marginTop: '0.5rem',
+                        alignSelf: 'flex-start',
+                        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        transform: (updatingCollectionId === col.id) ? 'scale(0.98)' : 'none',
+                        boxShadow: successCollectionId === col.id 
+                          ? '0 4px 12px rgba(46, 125, 50, 0.2)' 
+                          : '0 4px 12px rgba(180, 138, 90, 0.15)'
+                      }}
+                    >
+                      {updatingCollectionId === col.id ? 'SAVING...' : (successCollectionId === col.id ? 'UPDATED ✓' : 'UPDATE COLLECTION')}
+                    </button>
                   </div>
                   <button
-                    onClick={() => { if(confirm('Delete ' + col.name + '?')) deleteCollection(col.id); }}
+                    onClick={() => triggerConfirmation(
+                      'Delete Collection',
+                      'Are you sure you want to permanently remove this collection? Products mapped to this collection will remain but the collection layout itself will be deleted.',
+                      col.name,
+                      () => deleteCollection(col.id)
+                    )}
                     style={{
                       background: 'none',
                       border: '1px solid var(--border-color)',
@@ -1621,7 +1843,7 @@ export const AdminDashboard: React.FC = () => {
                     <Trash2 size={16} />
                   </button>
                 </div>
-              ))}
+              );})}
 
               {/* Add Collection form box */}
               <div style={{
@@ -1836,11 +2058,13 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 6: REVIEWS */}
         {activeTab === 'reviews' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
-                Review Curation
-              </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Approve new submissions, pin highlighted reviews to show first, and delete spam.</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
+                  Review Curation
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Approve new submissions, pin highlighted reviews to show first, and delete spam.</p>
+              </div>
             </div>
 
             {/* Reviews Ratings Breakdown & Sentiment Stats */}
@@ -2002,7 +2226,12 @@ export const AdminDashboard: React.FC = () => {
                               APPROVE
                             </button>
                             <button
-                              onClick={() => rejectReview(rev.id)}
+                              onClick={() => triggerConfirmation(
+                                'Reject Review',
+                                'Are you sure you want to reject this customer review? Rejected reviews are permanently deleted from the database.',
+                                `Review by ${rev.name}`,
+                                () => rejectReview(rev.id)
+                              )}
                               className="btn-curate-reject"
                               style={{
                                 padding: '0.35rem 0.75rem',
@@ -2040,7 +2269,12 @@ export const AdminDashboard: React.FC = () => {
                           </button>
                         )}
                         <button
-                          onClick={() => deleteReview(rev.id)}
+                          onClick={() => triggerConfirmation(
+                            'Delete Review',
+                            'Are you sure you want to permanently delete this review?',
+                            `Review by ${rev.name}`,
+                            () => deleteReview(rev.id)
+                          )}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', transition: 'color 0.2s' }}
                           className="btn-review-delete"
                           title="Delete Review"
@@ -2059,11 +2293,13 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 7: ANNOUNCEMENTS */}
         {activeTab === 'announcements' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
-                Announcements Studio
-              </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Manage top bar notification cycles, launch banners, and limited alerts.</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
+                  Announcements Studio
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Manage top bar notification cycles, launch banners, and limited alerts.</p>
+              </div>
             </div>
 
             {/* List Banners */}
@@ -2080,7 +2316,7 @@ export const AdminDashboard: React.FC = () => {
                       <label style={{ color: 'var(--text-muted)' }}>Banner Category</label>
                       <select
                         value={newAnnType}
-                        onChange={(e) => setNewAnnType(e.target.value as any)}
+                        onChange={(e) => setNewAnnType(e.target.value)}
                         style={{ width: '100%', padding: '0.875rem', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
                         className="luxury-input"
                       >
@@ -2088,7 +2324,22 @@ export const AdminDashboard: React.FC = () => {
                         <option value="Exclusive Collection">Exclusive Collection</option>
                         <option value="Luxury Drop">Luxury Drop</option>
                         <option value="Seasonal Collection">Seasonal Collection</option>
+                        <option value="Custom">Custom Category...</option>
                       </select>
+                      {newAnnType === 'Custom' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.5rem' }}>
+                          <label style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Custom Category Label</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Special Offer"
+                            value={customAnnCategory}
+                            onChange={(e) => setCustomAnnCategory(e.target.value)}
+                            required
+                            style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
+                            className="luxury-input"
+                          />
+                        </div>
+                      )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                       <label style={{ color: 'var(--text-muted)' }}>Notification Message</label>
@@ -2156,7 +2407,7 @@ export const AdminDashboard: React.FC = () => {
                       fontWeight: 600,
                       borderRadius: '2px'
                     }}>
-                      {newAnnType}
+                      {newAnnType === 'Custom' ? (customAnnCategory || 'Custom') : newAnnType}
                     </span>
                     <span>{newAnnMsg || 'Write notification message...'}</span>
                   </div>
@@ -2189,61 +2440,165 @@ export const AdminDashboard: React.FC = () => {
                       }}
                       className="luxury-announcement-card"
                     >
-                      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                            <span style={{
-                              backgroundColor: 'var(--bg-secondary)',
-                              color: 'var(--accent-color)',
-                              fontSize: '0.65rem',
-                              fontWeight: 600,
-                              padding: '0.25rem 0.5rem',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.05em',
-                              borderRadius: '4px'
-                            }}>
-                              {ann.type}
-                            </span>
-                            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                              June 18, 2026
-                            </span>
-                            <span style={{
-                              backgroundColor: ann.isActive ? 'rgba(46,125,50,0.06)' : 'rgba(110,98,86,0.06)',
-                              color: ann.isActive ? '#2E7D32' : 'var(--text-muted)',
-                              fontSize: '0.65rem',
-                              fontWeight: 600,
-                              padding: '0.15rem 0.45rem',
-                              borderRadius: '20px'
-                            }}>
-                              {ann.isActive ? 'Active' : 'Inactive'}
-                            </span>
+                      {editingAnnId === ann.id ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1, marginRight: '1.5rem' }}>
+                          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', width: '100%' }}>
+                            <div style={{ flex: '1 1 180px' }}>
+                              <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>Category</label>
+                              <select
+                                value={editAnnType}
+                                onChange={(e) => setEditAnnType(e.target.value)}
+                                style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: '4px', backgroundColor: '#FFFFFF', fontSize: '0.75rem' }}
+                                className="luxury-input"
+                              >
+                                <option value="New Launch">New Launch</option>
+                                <option value="Exclusive Collection">Exclusive Collection</option>
+                                <option value="Luxury Drop">Luxury Drop</option>
+                                <option value="Seasonal Collection">Seasonal Collection</option>
+                                <option value="Custom">Custom Category...</option>
+                              </select>
+                            </div>
+                            {editAnnType === 'Custom' && (
+                              <div style={{ flex: '1 1 180px' }}>
+                                <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>Custom Label</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Flash Sale"
+                                  value={editCustomAnnCategory}
+                                  onChange={(e) => setEditCustomAnnCategory(e.target.value)}
+                                  style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: '4px', backgroundColor: '#FFFFFF', fontSize: '0.75rem' }}
+                                  className="luxury-input"
+                                />
+                              </div>
+                            )}
                           </div>
-                          <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '0.25rem' }}>{ann.message}</span>
+                          <div>
+                            <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>Message</label>
+                            <input
+                              type="text"
+                              value={editAnnMsg}
+                              onChange={(e) => setEditAnnMsg(e.target.value)}
+                              style={{ width: '100%', padding: '0.4rem 0.6rem', borderRadius: '4px', backgroundColor: '#FFFFFF', fontSize: '0.75rem' }}
+                              className="luxury-input"
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                        <button
-                          onClick={() => updateAnnouncement(ann.id, { isActive: !ann.isActive })}
-                          style={{
-                            backgroundColor: ann.isActive ? 'rgba(46,125,50,0.05)' : 'transparent',
-                            border: `1px solid ${ann.isActive ? 'rgba(46,125,50,0.2)' : 'var(--border-color)'}`,
-                            color: ann.isActive ? '#2E7D32' : 'var(--text-muted)',
-                            padding: '0.35rem 0.75rem',
-                            fontSize: '0.75rem',
-                            borderRadius: '30px',
-                            cursor: 'pointer',
-                            transition: 'all 0.25s ease'
-                          }}
-                        >
-                          {ann.isActive ? 'ACTIVE' : 'INACTIVE'}
-                        </button>
-                        <button
-                          onClick={() => deleteAnnouncement(ann.id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', transition: 'color 0.2s' }}
-                          title="Delete Banner"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                      ) : (
+                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                              <span style={{
+                                backgroundColor: 'var(--bg-secondary)',
+                                color: 'var(--accent-color)',
+                                fontSize: '0.65rem',
+                                fontWeight: 600,
+                                padding: '0.25rem 0.5rem',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.05em',
+                                borderRadius: '4px'
+                              }}>
+                                {ann.type}
+                              </span>
+                              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                June 18, 2026
+                              </span>
+                              <span style={{
+                                backgroundColor: ann.isActive ? 'rgba(46,125,50,0.06)' : 'rgba(110,98,86,0.06)',
+                                color: ann.isActive ? '#2E7D32' : 'var(--text-muted)',
+                                fontSize: '0.65rem',
+                                fontWeight: 600,
+                                padding: '0.15rem 0.45rem',
+                                borderRadius: '20px'
+                              }}>
+                                {ann.isActive ? 'Active' : 'Inactive'}
+                              </span>
+                            </div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '0.25rem' }}>{ann.message}</span>
+                          </div>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexShrink: 0 }}>
+                        {editingAnnId === ann.id ? (
+                          <>
+                            <button
+                              onClick={() => handleSaveAnnouncementEdit(ann.id)}
+                              style={{
+                                backgroundColor: '#2E7D32',
+                                border: 'none',
+                                color: '#FFFFFF',
+                                padding: '0.4rem 0.85rem',
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                borderRadius: '30px',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                transition: 'all 0.2s',
+                                fontFamily: 'var(--font-sans)'
+                              }}
+                            >
+                              <Check size={12} /> SAVE
+                            </button>
+                            <button
+                              onClick={() => setEditingAnnId(null)}
+                              style={{
+                                backgroundColor: 'transparent',
+                                border: '1px solid var(--border-color)',
+                                color: 'var(--text-muted)',
+                                padding: '0.4rem 0.85rem',
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                borderRadius: '30px',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                transition: 'all 0.2s',
+                                fontFamily: 'var(--font-sans)'
+                              }}
+                            >
+                              <X size={12} /> CANCEL
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => updateAnnouncement(ann.id, { isActive: !ann.isActive })}
+                              style={{
+                                backgroundColor: ann.isActive ? 'rgba(46,125,50,0.05)' : 'transparent',
+                                border: `1px solid ${ann.isActive ? 'rgba(46,125,50,0.2)' : 'var(--border-color)'}`,
+                                color: ann.isActive ? '#2E7D32' : 'var(--text-muted)',
+                                padding: '0.35rem 0.75rem',
+                                fontSize: '0.75rem',
+                                borderRadius: '30px',
+                                cursor: 'pointer',
+                                transition: 'all 0.25s ease'
+                              }}
+                            >
+                              {ann.isActive ? 'ACTIVE' : 'INACTIVE'}
+                            </button>
+                            <button
+                              onClick={() => startEditingAnnouncement(ann)}
+                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', transition: 'color 0.2s' }}
+                              title="Edit Banner"
+                            >
+                              <Edit2 size={16} />
+                            </button>
+                            <button
+                              onClick={() => triggerConfirmation(
+                                'Delete Announcement Banner',
+                                'Are you sure you want to permanently delete this announcement banner?',
+                                ann.message,
+                                () => deleteAnnouncement(ann.id)
+                              )}
+                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', transition: 'color 0.2s' }}
+                              title="Delete Banner"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -2263,7 +2618,7 @@ export const AdminDashboard: React.FC = () => {
                 </h2>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Modify copywriting across brand stories, concierge desks and testimonials.</p>
               </div>
-              <button onClick={saveSettings} className="btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '0.75rem', borderRadius: '30px' }}>
+              <button onClick={() => setSaveConfirmOpen(true)} className="btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '0.75rem', borderRadius: '30px' }}>
                 SAVE BESPOKE COPY
               </button>
             </div>
@@ -2271,13 +2626,42 @@ export const AdminDashboard: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem' }}>
               {/* SECTION: BRAND IDENTITY */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Brand Identity Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Brand Identity Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setBrandStoryForm({ ...DEFAULTS.brandStory })}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>Story Title</label>
+                      {renderSettingLabelWithReset('Story Title', () => setBrandStoryForm(prev => ({ ...prev, title: DEFAULTS.brandStory.title })))}
                       <input
                         type="text"
                         value={brandStoryForm.title}
@@ -2287,7 +2671,7 @@ export const AdminDashboard: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>Story Subtitle</label>
+                      {renderSettingLabelWithReset('Story Subtitle', () => setBrandStoryForm(prev => ({ ...prev, subtitle: DEFAULTS.brandStory.subtitle })))}
                       <input
                         type="text"
                         value={brandStoryForm.subtitle}
@@ -2298,7 +2682,7 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Main Narrative Text</label>
+                    {renderSettingLabelWithReset('Main Narrative Text', () => setBrandStoryForm(prev => ({ ...prev, description: DEFAULTS.brandStory.description })))}
                     <textarea
                       rows={4}
                       value={brandStoryForm.description}
@@ -2310,7 +2694,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '1.5rem' }}>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>Highlighted Quote Text</label>
+                      {renderSettingLabelWithReset('Highlighted Quote Text', () => setBrandStoryForm(prev => ({ ...prev, mainQuote: DEFAULTS.brandStory.mainQuote })))}
                       <input
                         type="text"
                         value={brandStoryForm.mainQuote}
@@ -2320,7 +2704,7 @@ export const AdminDashboard: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>Quote Author Signature</label>
+                      {renderSettingLabelWithReset('Quote Author Signature', () => setBrandStoryForm(prev => ({ ...prev, author: DEFAULTS.brandStory.author })))}
                       <input
                         type="text"
                         value={brandStoryForm.author}
@@ -2335,12 +2719,44 @@ export const AdminDashboard: React.FC = () => {
 
               {/* SECTION: STORE SETTINGS */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Store Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Store Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContactInfoForm({ ...DEFAULTS.contactInfo });
+                      setStoreTax(DEFAULTS.storeTax);
+                    }}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.25rem' }}>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Concierge WhatsApp / Phone</label>
+                    {renderSettingLabelWithReset('Concierge WhatsApp / Phone', () => setContactInfoForm(prev => ({ ...prev, phone: DEFAULTS.contactInfo.phone })))}
                     <input
                       type="text"
                       value={contactInfoForm.phone}
@@ -2350,7 +2766,7 @@ export const AdminDashboard: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Concierge Email</label>
+                    {renderSettingLabelWithReset('Concierge Email', () => setContactInfoForm(prev => ({ ...prev, email: DEFAULTS.contactInfo.email })))}
                     <input
                       type="email"
                       value={contactInfoForm.email}
@@ -2362,7 +2778,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Concierge Flagship Location Address</label>
+                    {renderSettingLabelWithReset('Concierge Flagship Address', () => setContactInfoForm(prev => ({ ...prev, address: DEFAULTS.contactInfo.address })))}
                     <input
                       type="text"
                       value={contactInfoForm.address}
@@ -2372,7 +2788,7 @@ export const AdminDashboard: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Working Hours</label>
+                    {renderSettingLabelWithReset('Working Hours', () => setContactInfoForm(prev => ({ ...prev, hours: DEFAULTS.contactInfo.hours })))}
                     <input
                       type="text"
                       value={contactInfoForm.hours}
@@ -2384,11 +2800,17 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.25rem' }}>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Store Tax / VAT rate (%)</label>
-                    <input type="number" defaultValue={18} className="luxury-input" style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} />
+                    {renderSettingLabelWithReset('Store Tax / VAT rate (%)', () => setStoreTax(DEFAULTS.storeTax))}
+                    <input 
+                      type="number" 
+                      value={storeTax} 
+                      onChange={(e) => setStoreTax(Number(e.target.value))}
+                      className="luxury-input" 
+                      style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} 
+                    />
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Default Currency</label>
+                    <label style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.8rem', fontWeight: 500, marginBottom: '0.35rem' }}>Default Currency</label>
                     <input type="text" defaultValue="INR (₹)" disabled className="luxury-input" style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF', opacity: 0.6 }} />
                   </div>
                 </div>
@@ -2396,65 +2818,184 @@ export const AdminDashboard: React.FC = () => {
 
               {/* SECTION: DELIVERY SETTINGS */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Delivery Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Delivery Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCourierPartner(DEFAULTS.delivery.courierPartner);
+                      setDispatchDuration(DEFAULTS.delivery.dispatchDuration);
+                    }}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Default Courier Partner</label>
-                    <input type="text" defaultValue="Maison Express Logistics" className="luxury-input" style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} />
+                    {renderSettingLabelWithReset('Default Courier Partner', () => setCourierPartner(DEFAULTS.delivery.courierPartner))}
+                    <input 
+                      type="text" 
+                      value={courierPartner} 
+                      onChange={(e) => setCourierPartner(e.target.value)}
+                      className="luxury-input" 
+                      style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} 
+                    />
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Estimated Dispatch Duration</label>
-                    <input type="text" defaultValue="24 - 48 Hours" className="luxury-input" style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} />
+                    {renderSettingLabelWithReset('Estimated Dispatch Duration', () => setDispatchDuration(DEFAULTS.delivery.dispatchDuration))}
+                    <input 
+                      type="text" 
+                      value={dispatchDuration} 
+                      onChange={(e) => setDispatchDuration(e.target.value)}
+                      className="luxury-input" 
+                      style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }} 
+                    />
                   </div>
                 </div>
               </div>
 
               {/* SECTION: NOTIFICATION SETTINGS */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Notification Settings
-                </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
-                    <input 
-                      type="checkbox" 
-                      checked={notifOrderEmail}
-                      onChange={(e) => setNotifOrderEmail(e.target.checked)}
-                      style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
-                    />
-                    Order Confirmation Emails (Dispatch logs automated)
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
-                    <input 
-                      type="checkbox" 
-                      checked={notifLowStock}
-                      onChange={(e) => setNotifLowStock(e.target.checked)}
-                      style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
-                    />
-                    Low Stock Alerts (Automated pings when stock under 5 units)
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
-                    <input 
-                      type="checkbox" 
-                      checked={notifWhatsApp}
-                      onChange={(e) => setNotifWhatsApp(e.target.checked)}
-                      style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
-                    />
-                    WhatsApp Concierge Desk Integration (Push alerts direct to mobile)
-                  </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Notification Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOrderEmail(DEFAULTS.notifications.orderEmail);
+                      setNotifLowStock(DEFAULTS.notifications.lowStock);
+                      setNotifWhatsApp(DEFAULTS.notifications.whatsApp);
+                    }}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  <div>
+                    {renderSettingLabelWithReset('Order Confirmation Email Status', () => setNotifOrderEmail(DEFAULTS.notifications.orderEmail))}
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={notifOrderEmail}
+                        onChange={(e) => setNotifOrderEmail(e.target.checked)}
+                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                      />
+                      Order Confirmation Emails (Dispatch logs automated)
+                    </label>
+                  </div>
+                  <div>
+                    {renderSettingLabelWithReset('Low Stock Alert Status', () => setNotifLowStock(DEFAULTS.notifications.lowStock))}
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={notifLowStock}
+                        onChange={(e) => setNotifLowStock(e.target.checked)}
+                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                      />
+                      Low Stock Alerts (Automated pings when stock under 5 units)
+                    </label>
+                  </div>
+                  <div>
+                    {renderSettingLabelWithReset('WhatsApp Concierge Service Status', () => setNotifWhatsApp(DEFAULTS.notifications.whatsApp))}
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={notifWhatsApp}
+                        onChange={(e) => setNotifWhatsApp(e.target.checked)}
+                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                      />
+                      WhatsApp Concierge Desk Integration (Push alerts direct to mobile)
+                    </label>
+                  </div>
                 </div>
               </div>
 
               {/* SECTION: APPEARANCE SETTINGS */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Appearance Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Appearance Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppearanceFont(DEFAULTS.appearance.font);
+                      setAppearanceAccent(DEFAULTS.appearance.accent);
+                      setAppearanceMotion(DEFAULTS.appearance.motion);
+                    }}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Primary Typography Font</label>
+                    {renderSettingLabelWithReset('Primary Typography Font', () => setAppearanceFont(DEFAULTS.appearance.font))}
                     <select 
                       value={appearanceFont} 
                       onChange={(e) => setAppearanceFont(e.target.value)} 
@@ -2467,7 +3008,7 @@ export const AdminDashboard: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Accent Tint Hue</label>
+                    {renderSettingLabelWithReset('Accent Tint Hue', () => setAppearanceAccent(DEFAULTS.appearance.accent))}
                     <select 
                       value={appearanceAccent} 
                       onChange={(e) => setAppearanceAccent(e.target.value)} 
@@ -2480,7 +3021,7 @@ export const AdminDashboard: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ color: 'var(--text-muted)' }}>Maison Animation Curve</label>
+                    {renderSettingLabelWithReset('Maison Animation Curve', () => setAppearanceMotion(DEFAULTS.appearance.motion))}
                     <select 
                       value={appearanceMotion} 
                       onChange={(e) => setAppearanceMotion(e.target.value)} 
@@ -2497,11 +3038,40 @@ export const AdminDashboard: React.FC = () => {
 
               {/* SECTION: FOOTER COPYWRITING */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Footer Copywriting Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Footer Copywriting Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setFooterContentForm({ aboutText: DEFAULTS.footer.aboutText })}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div>
-                  <label style={{ color: 'var(--text-muted)' }}>Maison About Info Text</label>
+                  {renderSettingLabelWithReset('Maison About Info Text', () => setFooterContentForm({ aboutText: DEFAULTS.footer.aboutText }))}
                   <textarea
                     rows={2}
                     value={footerContentForm.aboutText}
@@ -2515,14 +3085,43 @@ export const AdminDashboard: React.FC = () => {
 
               {/* SECTION: SOCIAL MEDIA SETTINGS */}
               <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
-                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  Social Media Settings
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', margin: 0 }}>
+                    Social Media Settings
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setSocialMediaForm({ ...DEFAULTS.social })}
+                    style={{
+                      padding: '0.35rem 0.75rem',
+                      fontSize: '0.65rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.05em',
+                      borderRadius: '20px',
+                      backgroundColor: 'rgba(180, 138, 90, 0.05)',
+                      border: '1px solid rgba(199, 160, 108, 0.25)',
+                      color: 'var(--accent-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      fontFamily: 'var(--font-sans)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--accent-color)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(180, 138, 90, 0.05)';
+                      e.currentTarget.style.color = 'var(--accent-color)';
+                    }}
+                  >
+                    RESET SECTION
+                  </button>
+                </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                   {/* WhatsApp */}
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>WhatsApp URL</label>
+                      {renderSettingLabelWithReset('WhatsApp URL', () => setSocialMediaForm(prev => ({ ...prev, whatsappUrl: DEFAULTS.social.whatsappUrl })))}
                       <input
                         type="text"
                         value={socialMediaForm.whatsappUrl}
@@ -2533,6 +3132,7 @@ export const AdminDashboard: React.FC = () => {
                       />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      {renderSettingLabelWithReset('WhatsApp Visibility', () => setSocialMediaForm(prev => ({ ...prev, whatsappEnabled: DEFAULTS.social.whatsappEnabled })))}
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
                         <input 
                           type="checkbox" 
@@ -2548,7 +3148,7 @@ export const AdminDashboard: React.FC = () => {
                   {/* Instagram */}
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>Instagram URL</label>
+                      {renderSettingLabelWithReset('Instagram URL', () => setSocialMediaForm(prev => ({ ...prev, instagramUrl: DEFAULTS.social.instagramUrl })))}
                       <input
                         type="text"
                         value={socialMediaForm.instagramUrl}
@@ -2559,6 +3159,7 @@ export const AdminDashboard: React.FC = () => {
                       />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      {renderSettingLabelWithReset('Instagram Visibility', () => setSocialMediaForm(prev => ({ ...prev, instagramEnabled: DEFAULTS.social.instagramEnabled })))}
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
                         <input 
                           type="checkbox" 
@@ -2574,7 +3175,7 @@ export const AdminDashboard: React.FC = () => {
                   {/* YouTube */}
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
                     <div>
-                      <label style={{ color: 'var(--text-muted)' }}>YouTube URL</label>
+                      {renderSettingLabelWithReset('YouTube URL', () => setSocialMediaForm(prev => ({ ...prev, youtubeUrl: DEFAULTS.social.youtubeUrl })))}
                       <input
                         type="text"
                         value={socialMediaForm.youtubeUrl}
@@ -2585,6 +3186,7 @@ export const AdminDashboard: React.FC = () => {
                       />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      {renderSettingLabelWithReset('YouTube Visibility', () => setSocialMediaForm(prev => ({ ...prev, youtubeEnabled: DEFAULTS.social.youtubeEnabled })))}
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
                         <input 
                           type="checkbox" 
@@ -2742,7 +3344,7 @@ export const AdminDashboard: React.FC = () => {
                                 style={{ fontSize: '0.65rem', textDecoration: 'underline', color: '#D32F2F', cursor: 'pointer' }}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setPImage('/signature_perfume.png');
+                                  setPImage('');
                                 }}
                               >
                                 Remove
@@ -2849,6 +3451,286 @@ export const AdminDashboard: React.FC = () => {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* SECURE DELETE/REJECT CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {confirmOpen && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(26, 20, 17, 0.65)',
+            backdropFilter: 'blur(12px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem'
+          }}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                backgroundColor: 'rgba(26, 20, 17, 0.96)',
+                border: '1px solid rgba(199, 160, 108, 0.35)',
+                padding: '2.5rem 2.25rem',
+                width: '100%',
+                maxWidth: '460px',
+                textAlign: 'center',
+                boxShadow: '0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+                borderRadius: '16px',
+                position: 'relative',
+                color: '#FCF8F2'
+              }}
+            >
+              <div style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(211, 47, 47, 0.1)',
+                border: '1px solid rgba(211, 47, 47, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.5rem',
+                color: '#E57373'
+              }}>
+                <Trash2 size={24} strokeWidth={1.5} />
+              </div>
+
+              <h3 style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: '1.45rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                marginBottom: '0.75rem',
+                color: '#FCF8F2'
+              }}>
+                {confirmTitle}
+              </h3>
+              
+              <p style={{
+                fontSize: '0.85rem',
+                color: '#B8A390',
+                lineHeight: '1.65',
+                marginBottom: '1.75rem'
+              }}>
+                {confirmMessage}
+                {confirmItemName && (
+                  <span style={{ display: 'block', marginTop: '0.5rem', color: '#E5C59B', fontWeight: 600, fontStyle: 'italic' }}>
+                    "{confirmItemName}"
+                  </span>
+                )}
+              </p>
+
+              <div style={{ display: 'flex', gap: '1.15rem' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirmAction) confirmAction();
+                    setConfirmOpen(false);
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '0.85rem',
+                    borderRadius: '30px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%)',
+                    color: '#FFFFFF',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.05em',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(211, 47, 47, 0.25)',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 6px 20px rgba(211, 47, 47, 0.35)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'none';
+                    e.currentTarget.style.boxShadow = '0 4px 15px rgba(211, 47, 47, 0.25)';
+                  }}
+                >
+                  CONFIRM ACTION
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmOpen(false)}
+                  style={{
+                    flex: 1,
+                    padding: '0.85rem',
+                    borderRadius: '30px',
+                    border: '1px solid rgba(199, 160, 108, 0.35)',
+                    background: 'transparent',
+                    color: '#B8A390',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.05em',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(199, 160, 108, 0.6)';
+                    e.currentTarget.style.color = '#FCF8F2';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(199, 160, 108, 0.35)';
+                    e.currentTarget.style.color = '#B8A390';
+                  }}
+                >
+                  CANCEL
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+
+
+      {/* SAVE SETTINGS CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {saveConfirmOpen && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(26, 20, 17, 0.65)',
+            backdropFilter: 'blur(12px)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem'
+          }}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                backgroundColor: 'rgba(26, 20, 17, 0.96)',
+                border: '1px solid rgba(199, 160, 108, 0.35)',
+                padding: '2.5rem 2.25rem',
+                width: '100%',
+                maxWidth: '460px',
+                textAlign: 'center',
+                boxShadow: '0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+                borderRadius: '16px',
+                position: 'relative',
+                color: '#FCF8F2'
+              }}
+            >
+              <div style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(199, 160, 108, 0.1)',
+                border: '1px solid rgba(199, 160, 108, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.5rem',
+                color: '#C7A06C'
+              }}>
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
+                  style={{ display: 'flex' }}
+                >
+                  <Settings size={24} strokeWidth={1.5} />
+                </motion.div>
+              </div>
+
+              <h3 style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: '1.45rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                marginBottom: '0.75rem',
+                color: '#FCF8F2'
+              }}>
+                Confirm Settings Save
+              </h3>
+              
+              <p style={{
+                fontSize: '0.85rem',
+                color: '#B8A390',
+                lineHeight: '1.65',
+                marginBottom: '1.75rem'
+              }}>
+                Are you sure you want to save the new copywriting, notifications, and appearance configurations? These updates will reflect live on the website.
+              </p>
+
+              <div style={{ display: 'flex', gap: '1.15rem' }}>
+                <button
+                  type="button"
+                  onClick={saveSettings}
+                  style={{
+                    flex: 1,
+                    padding: '0.85rem',
+                    borderRadius: '30px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #C7A06C 0%, #9B7C52 100%)',
+                    color: '#FFFFFF',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.05em',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(199, 160, 108, 0.25)',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 6px 20px rgba(199, 160, 108, 0.35)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'none';
+                    e.currentTarget.style.boxShadow = '0 4px 15px rgba(199, 160, 108, 0.25)';
+                  }}
+                >
+                  SAVE CHANGES
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSaveConfirmOpen(false)}
+                  style={{
+                    flex: 1,
+                    padding: '0.85rem',
+                    borderRadius: '30px',
+                    border: '1px solid rgba(199, 160, 108, 0.35)',
+                    background: 'transparent',
+                    color: '#B8A390',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.05em',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(199, 160, 108, 0.6)';
+                    e.currentTarget.style.color = '#FCF8F2';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(199, 160, 108, 0.35)';
+                    e.currentTarget.style.color = '#B8A390';
+                  }}
+                >
+                  DISMISS
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

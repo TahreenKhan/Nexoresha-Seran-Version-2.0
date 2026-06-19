@@ -244,64 +244,21 @@ const CategoryCard: React.FC<{ cat: CategoryItem; onClick: () => void }> = ({ ca
 };
 
 export const Categories: React.FC = () => {
-  const { navigateTo } = useApp();
+  const { navigateTo, collections } = useApp();
 
-  const categories: CategoryItem[] = [
-    {
-      name: "Signature Collection",
-      filterValue: 'Luxury',
-      image: '/signature_perfume.png',
-      number: '06',
-      statement: 'Iconic. Timeless. Distinctive.',
-      notes: 'Bergamot | Patchouli | Musk',
-      isLarge: true
-    },
-    {
-      name: "Men's Collection",
-      filterValue: 'Men',
-      image: '/men_perfume.png',
-      number: '01',
-      statement: 'Bold. Raw. Sophisticated.',
-      notes: 'Fresh Vetiver | Black Pepper | Cedarwood',
-      isLarge: false
-    },
-    {
-      name: "Women's Collection",
-      filterValue: 'Women',
-      image: '/women_perfume.png',
-      number: '02',
-      statement: 'Elegant. Floral. Radiant.',
-      notes: 'Rose | White Musk | Amber',
-      isLarge: false
-    },
-    {
-      name: "Unisex Collection",
-      filterValue: 'Unisex',
-      image: '/signature_perfume.png',
-      number: '03',
-      statement: 'Balanced. Modern. Universal.',
-      notes: 'Citrus | Amber | Soft Woods',
-      isLarge: false
-    },
-    {
-      name: "Oud Collection",
-      filterValue: 'Oud',
-      image: '/oud_perfume.png',
-      number: '04',
-      statement: 'Deep. Rich. Powerful.',
-      notes: 'Oud | Saffron | Smoked Woods',
-      isLarge: true
-    },
-    {
-      name: "Luxury Collection",
-      filterValue: 'Luxury',
-      image: '/signature_perfume.png',
-      number: '05',
-      statement: 'Rare. Artistic. Refined.',
-      notes: 'Vanilla | Amber | Exotic Resins',
-      isLarge: false
-    }
-  ];
+  const categories: CategoryItem[] = collections.map((col, idx) => {
+    // Determine isLarge based on index (first and fourth items, or general staggered layout)
+    const isLarge = idx === 0 || idx === 4 || idx % 5 === 0;
+    return {
+      name: col.name,
+      filterValue: col.filterValue,
+      image: col.image,
+      number: String(idx + 1).padStart(2, '0'),
+      statement: col.tagline || 'Bespoke Olfactory Creation',
+      notes: col.description.length > 80 ? col.description.substring(0, 80) + '...' : col.description,
+      isLarge
+    };
+  });
 
   const handleCategoryClick = (filterValue: string) => {
     sessionStorage.setItem('seran_initial_category', filterValue);

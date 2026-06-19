@@ -397,7 +397,7 @@ export const Navbar: React.FC = () => {
 
               {/* Menu Items */}
               <div className="luxury-profile-menu">
-                {isAdmin && (
+                {isAdmin ? (
                   <>
                     <div 
                       onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
@@ -407,25 +407,31 @@ export const Navbar: React.FC = () => {
                       <span className="luxury-row-arrow">→</span>
                     </div>
                     <div 
-                      onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
+                      onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
                       className="luxury-profile-row"
                     >
-                      <span>Settings</span>
+                      <span>Track Order</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                    <div 
+                      onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                      className="luxury-profile-row luxury-logout-row"
+                    >
+                      <span>Logout</span>
                       <span className="luxury-row-arrow">→</span>
                     </div>
                   </>
-                )}
-                {user ? (
-                  <div 
-                    onClick={() => { setProfileOpen(false); logoutAdmin(); }}
-                    className="luxury-profile-row luxury-logout-row"
-                  >
-                    <span>Logout</span>
-                    <span className="luxury-row-arrow">→</span>
-                  </div>
                 ) : (
                   <>
-                    {!isAdmin && (
+                    {user ? (
+                      <div 
+                        onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                        className="luxury-profile-row luxury-logout-row"
+                      >
+                        <span>Logout</span>
+                        <span className="luxury-row-arrow">→</span>
+                      </div>
+                    ) : (
                       <div 
                         onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
                         className="luxury-profile-row"
@@ -434,13 +440,6 @@ export const Navbar: React.FC = () => {
                         <span className="luxury-row-arrow">→</span>
                       </div>
                     )}
-                    <div 
-                      onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
-                      className="luxury-profile-row"
-                    >
-                      <span>Track Order</span>
-                      <span className="luxury-row-arrow">→</span>
-                    </div>
                   </>
                 )}
               </div>

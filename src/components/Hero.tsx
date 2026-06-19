@@ -5,6 +5,28 @@ export const Hero: React.FC = () => {
   const { navigateTo } = useApp();
   const sectionRef = useRef<HTMLDivElement>(null);
 
+  const renderLetter = (char: string, key: string) => {
+    return (
+      <span
+        key={key}
+        className="animated-hover-letter"
+      >
+        <span className="letter-char">{char}</span>
+        <span className="letter-bottle-art">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
+            <rect x="42" y="10" width="16" height="12" rx="2" stroke="#C7A06C" strokeWidth="2.5" fill="rgba(252, 252, 250, 0.95)" />
+            <rect x="38" y="22" width="24" height="6" stroke="#C7A06C" strokeWidth="2" fill="#C7A06C" />
+            <rect x="25" y="28" width="50" height="58" rx="8" stroke="#C7A06C" strokeWidth="3" fill="rgba(252, 252, 250, 0.9)" />
+            <rect x="35" y="44" width="30" height="26" rx="2" stroke="#C7A06C" strokeWidth="1.5" />
+            <line x1="42" y1="52" x2="58" y2="52" stroke="#C7A06C" strokeWidth="1.5" />
+            <line x1="45" y1="60" x2="55" y2="60" stroke="#C7A06C" strokeWidth="1.5" />
+            <path d="M 28 65 Q 50 68 72 65" stroke="#C7A06C" strokeWidth="1.5" strokeDasharray="3 3" />
+          </svg>
+        </span>
+      </span>
+    );
+  };
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!sectionRef.current) return;
@@ -160,10 +182,20 @@ export const Hero: React.FC = () => {
               fontSize: 'calc(2.5rem + 2.5vw)',
               lineHeight: '1.1',
               textTransform: 'uppercase',
-              fontFamily: 'var(--font-serif)'
+              fontFamily: 'var(--font-serif)',
+              display: 'flex',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              rowGap: '0.5rem',
+              columnGap: '0.45em'
             }}
           >
-            NEXORESHA SERAN
+            <span style={{ display: 'inline-flex' }}>
+              {"NEXORESHA".split("").map((char, index) => renderLetter(char, `w1-${index}`))}
+            </span>
+            <span style={{ display: 'inline-flex' }}>
+              {"SERAN".split("").map((char, index) => renderLetter(char, `w2-${index}`))}
+            </span>
           </h1>
         </div>
 
@@ -239,11 +271,27 @@ export const Hero: React.FC = () => {
         }
 
         .hero-heading {
+          filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.08));
+          will-change: transform, opacity, filter;
+        }
+
+        .animated-hover-letter {
+          position: relative;
+          display: inline-block;
+          perspective: 1000px;
+          margin: 0 0.02em;
+        }
+
+        .letter-char {
+          display: inline-block;
+          transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          transform-origin: bottom center;
+          will-change: transform, opacity;
           background: linear-gradient(
             to right,
             #2D2D2D 0%,
             #2D2D2D 35%,
-            #C5A880 50%,
+            #C7A06C 50%,
             #2D2D2D 65%,
             #2D2D2D 100%
           );
@@ -252,8 +300,30 @@ export const Hero: React.FC = () => {
           -webkit-text-fill-color: transparent;
           background-clip: text;
           animation: luxuryReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards, goldSweep 10s ease infinite;
-          filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.08));
-          will-change: transform, opacity, filter, letter-spacing;
+        }
+
+        .letter-bottle-art {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          width: 1.1em;
+          height: 1.1em;
+          margin-left: -0.55em;
+          margin-top: -0.05em;
+          opacity: 0;
+          transform: translateY(15px) scale(0.1) rotate(-10deg);
+          transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          pointer-events: none;
+        }
+
+        .animated-hover-letter:hover .letter-char {
+          opacity: 0;
+          transform: translateY(-25px) scale(0.1) rotate(15deg);
+        }
+
+        .animated-hover-letter:hover .letter-bottle-art {
+          opacity: 1;
+          transform: translateY(0) scale(1.15) rotate(0deg);
         }
 
         @keyframes luxuryReveal {

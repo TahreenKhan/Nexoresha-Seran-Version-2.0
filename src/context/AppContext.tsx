@@ -71,7 +71,7 @@ export interface Collection {
 
 export interface Announcement {
   id: string;
-  type: 'New Launch' | 'Exclusive Collection' | 'Luxury Drop' | 'Seasonal Collection';
+  type: string;
   message: string;
   isActive: boolean;
 }
@@ -163,6 +163,8 @@ interface AppContextType {
   loginAdmin: (email: string, password: string) => Promise<boolean>;
   logoutAdmin: () => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  resetProductsToDefault: () => Promise<void>;
+  resetCollectionsToDefault: () => Promise<void>;
 
   // Product CRUD state
   products: PerfumeExtended[];
@@ -557,14 +559,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } else {
           setIsAdmin(false);
         }
-      } else {
-        setUser(null);
-        setIsAdmin(false);
       }
+      // Do not clear the state here when session is null. This preserves local admin override logic on refresh.
     });
 
     // Listen to changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user;
       const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
       if (u) {
@@ -578,7 +578,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } else {
           setIsAdmin(false);
         }
-      } else {
+      } else if (event === 'SIGNED_OUT') {
+        // Only wipe user state on explicit SIGNED_OUT event
         setUser(null);
         setIsAdmin(false);
       }
@@ -712,7 +713,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       rating: review.rating,
       text: review.text,
       date: new Date().toISOString().split('T')[0],
-      status: 'approved', // Immediately approved to show in the carousel
+      status: 'pending', // Default to pending for admin approval
       isPinned: false
     };
     setReviews((prev) => [newReview, ...prev]);
@@ -735,14 +736,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const rejectReview = async (id: string) => {
-    setReviews((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: 'rejected' } : r))
-    );
-
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase.from('reviews').update({ status: 'rejected' }).eq('id', id);
-      if (error) console.error('Error rejecting review:', error);
-    }
+    await deleteReview(id);
   };
 
   const deleteReview = async (id: string) => {
@@ -809,6 +803,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logoutAdmin = async () => {
     setIsAdmin(false);
     setUser(null);
+    localStorage.removeItem('seran_user');
+    localStorage.setItem('seran_is_admin', 'false');
     if (isSupabaseConfigured()) {
       await supabase.auth.signOut();
     }
@@ -833,6 +829,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const resetProductsToDefault = async () => {
+    setProducts(INITIAL_PRODUCTS);
+    localStorage.setItem('seran_products', JSON.stringify(INITIAL_PRODUCTS));
+    if (isSupabaseConfigured()) {
+      try {
+        await supabase.from('products').delete().neq('id', '');
+        const { error } = await supabase.from('products').insert(INITIAL_PRODUCTS);
+        if (error) throw error;
+      } catch (err) {
+        console.error('Error resetting products in Supabase:', err);
+        throw err;
+      }
+    }
+  };
+
+  const resetCollectionsToDefault = async () => {
+    setCollections(INITIAL_COLLECTIONS);
+    localStorage.setItem('seran_collections', JSON.stringify(INITIAL_COLLECTIONS));
+    if (isSupabaseConfigured()) {
+      try {
+        await supabase.from('collections').delete().neq('id', '');
+        const { error } = await supabase.from('collections').insert(INITIAL_COLLECTIONS);
+        if (error) throw error;
+      } catch (err) {
+        console.error('Error resetting collections in Supabase:', err);
+        throw err;
+      }
+    }
+  };
+
   // Product CRUD Handlers
   const addProduct = async (product: Omit<PerfumeExtended, 'id' | 'rating'>) => {
     const newProduct: PerfumeExtended = {
@@ -844,7 +870,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('products').insert([newProduct]);
-      if (error) console.error('Error inserting product:', error);
+      if (error) {
+        console.error('Error inserting product:', error);
+        throw error;
+      }
     }
   };
 
@@ -855,7 +884,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('products').update(updatedFields).eq('id', id);
-      if (error) console.error('Error updating product:', error);
+      if (error) {
+        console.error('Error updating product:', error);
+        throw error;
+      }
     }
   };
 
@@ -864,7 +896,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('products').delete().eq('id', id);
-      if (error) console.error('Error deleting product:', error);
+      if (error) {
+        console.error('Error deleting product:', error);
+        throw error;
+      }
     }
   };
 
@@ -896,13 +931,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addCollection = async (colData: Omit<Collection, 'id'>) => {
     const newCollection: Collection = {
       ...colData,
-      id: 'c_' + Date.now()
+      id: crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 11)
     };
     setCollections((prev) => [...prev, newCollection]);
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('collections').insert([newCollection]);
-      if (error) console.error('Error inserting collection:', error);
+      if (error) {
+        console.error('Error inserting collection:', error);
+        throw error;
+      }
     }
   };
 
@@ -913,7 +951,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('collections').update(updatedFields).eq('id', id);
-      if (error) console.error('Error updating collection:', error);
+      if (error) {
+        console.error('Error updating collection:', error);
+        throw error;
+      }
     }
   };
 
@@ -922,7 +963,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (isSupabaseConfigured()) {
       const { error } = await supabase.from('collections').delete().eq('id', id);
-      if (error) console.error('Error deleting collection:', error);
+      if (error) {
+        console.error('Error deleting collection:', error);
+        throw error;
+      }
     }
   };
 
@@ -1006,6 +1050,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loginAdmin,
         logoutAdmin,
         loginWithGoogle,
+        resetProductsToDefault,
+        resetCollectionsToDefault,
         products,
         addProduct,
         updateProduct,
