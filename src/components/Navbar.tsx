@@ -4,6 +4,7 @@ import { Search, ShoppingBag, User, Menu, X } from 'lucide-react';
 import { AdminLoginModal } from './AdminLoginModal';
 import { OrderTracking } from './OrderTracking';
 import { AnnouncementBar } from './AnnouncementBar';
+import { motion, AnimatePresence } from 'framer-motion';
 
 
 
@@ -15,6 +16,39 @@ export const Navbar: React.FC = () => {
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isTrackingModalOpen, setTrackingModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchInputFocused, setSearchInputFocused] = useState(false);
+
+  const searchPanelRef = React.useRef<HTMLDivElement>(null);
+  const searchButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchPanelRef.current && 
+        !searchPanelRef.current.contains(event.target as Node) &&
+        searchButtonRef.current &&
+        !searchButtonRef.current.contains(event.target as Node)
+      ) {
+        setSearchOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+
+    if (isSearchOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSearchOpen]);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -170,6 +204,7 @@ export const Navbar: React.FC = () => {
           gap: '1.5rem'
         }}>
           <button 
+            ref={searchButtonRef}
             onClick={() => setSearchOpen(!isSearchOpen)}
             className="nav-icon-btn"
             title="Search"
@@ -217,35 +252,59 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Slide down Search Input */}
-      {isSearchOpen && (
-        <div style={{
-          position: 'absolute',
-          top: '81px',
-          left: 0,
-          right: 0,
-          backgroundColor: 'var(--bg-color)',
-          borderBottom: '1px solid var(--border-color)',
-          padding: '1.5rem 0',
-          zIndex: 49,
-          animation: 'fadeIn 0.3s ease'
-        }}>
-          <div className="container">
-            <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '1rem' }}>
-              <input 
-                type="text" 
-                placeholder="Search premium fragrances (e.g. Oud, Rose, Citrus)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{ flex: 1, padding: '0.75rem 1rem' }}
-                autoFocus
-              />
-              <button type="submit" className="btn-primary" style={{ padding: '0.75rem 2rem' }}>
-                Search
-              </button>
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            ref={searchPanelRef}
+            initial={{ opacity: 0, y: -20, scaleY: 0.95 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -20, scaleY: 0.95 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: 'absolute',
+              top: '84px',
+              left: 0,
+              right: 0,
+              marginLeft: 'auto',
+              marginRight: 'auto',
+              width: '75%',
+              maxWidth: '900px',
+              zIndex: 49,
+              pointerEvents: 'auto'
+            }}
+            className="luxury-search-drawer-container"
+          >
+            <form onSubmit={handleSearchSubmit} className={`luxury-search-drawer-panel ${isSearchInputFocused ? 'is-focused' : ''}`}>
+              <div className="luxury-search-input-wrapper">
+                <Search size={22} className="luxury-search-icon" style={{ color: '#B48A5A', flexShrink: 0 }} />
+                <input 
+                  type="text" 
+                  placeholder="Search premium fragrances (Oud, Rose, Vanilla...)"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchInputFocused(true)}
+                  onBlur={() => setSearchInputFocused(false)}
+                  className="luxury-search-input"
+                  autoFocus
+                />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <button type="submit" className="luxury-search-btn">
+                  SEARCH
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setSearchOpen(false)}
+                  className="luxury-search-close-btn"
+                  title="Close Search"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </form>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Profile Modal / Popover */}
       {isProfileOpen && (
@@ -384,6 +443,162 @@ export const Navbar: React.FC = () => {
 
       {/* Inline styles for Navbar links hover, scroll effects, and responsiveness */}
       <style>{`
+        /* Luxury Search Drawer Styles */
+        .luxury-search-drawer-panel {
+          width: 100%;
+          height: 68px; /* Reduced from 84px */
+          border-radius: 20px;
+          padding: 8px 16px; /* Reduced internal padding from 12px 20px */
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          overflow: hidden;
+          background: rgba(255, 248, 238, 0.62) !important;
+          backdrop-filter: blur(24px) !important;
+          -webkit-backdrop-filter: blur(24px) !important;
+          border: 1px solid rgba(180, 138, 90, 0.28) !important;
+          box-shadow: 
+            inset 0 1px 0 rgba(255, 255, 255, 0.55), 
+            0 20px 60px rgba(47, 41, 35, 0.12), 
+            0 8px 24px rgba(47, 41, 35, 0.06) !important;
+          transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .luxury-search-drawer-panel.is-focused {
+          background: rgba(255, 248, 238, 0.75) !important;
+          border-color: rgba(180, 138, 90, 0.55) !important;
+          box-shadow: 
+            inset 0 1px 0 rgba(255, 255, 255, 0.55), 
+            0 20px 60px rgba(47, 41, 35, 0.16), 
+            0 8px 24px rgba(47, 41, 35, 0.08), 
+            0 0 0 2px rgba(180, 138, 90, 0.18) !important;
+        }
+
+        .luxury-search-input-wrapper {
+          display: flex;
+          align-items: center;
+          flex: 1;
+          padding-left: 8px;
+        }
+
+        .luxury-search-input {
+          flex: 1;
+          background: transparent !important;
+          border: none !important;
+          outline: none !important;
+          box-shadow: none !important;
+          font-family: var(--font-serif) !important;
+          font-size: 17px !important; /* Reduced from 21px */
+          color: #2F2923 !important;
+          padding: 0 0 0 12px !important; /* Reduced padding */
+          height: 100% !important;
+        }
+
+        .luxury-search-input::placeholder {
+          color: rgba(110, 98, 86, 0.55) !important; /* Lowered opacity from 0.75 to 0.55 */
+          font-family: var(--font-serif) !important;
+          font-style: italic !important;
+          font-size: 15px !important; /* Reduced from 19px */
+        }
+
+        .luxury-search-btn {
+          height: 44px; /* Reduced from 56px */
+          padding: 0 1.5rem; /* Reduced from 2rem */
+          border-radius: 16px; /* Spec says 16px-18px */
+          background: linear-gradient(135deg, #C49A6C, #B48A5A) !important;
+          color: #FFFDF9 !important;
+          border: none !important;
+          font-family: var(--font-sans) !important;
+          font-size: 0.75rem !important;
+          font-weight: 600 !important;
+          letter-spacing: 2px !important;
+          text-transform: uppercase !important;
+          cursor: pointer !important;
+          box-shadow: 0 6px 16px rgba(180, 138, 90, 0.22) !important;
+          transition: all 0.35s ease !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .luxury-search-btn:hover {
+          transform: translateY(-2px) scale(1.02) !important;
+          box-shadow: 0 10px 22px rgba(180, 138, 90, 0.28) !important;
+        }
+
+        .luxury-search-close-btn {
+          width: 44px; /* Match height */
+          height: 44px; /* Match height */
+          border-radius: 16px; /* Match search btn */
+          background: rgba(255, 255, 255, 0.4) !important;
+          border: 1px solid rgba(180, 138, 90, 0.15) !important;
+          color: #6E6256 !important;
+          cursor: pointer !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.35s ease !important;
+          flex-shrink: 0;
+        }
+
+        .luxury-search-close-btn:hover {
+          background: rgba(255, 255, 255, 0.75) !important;
+          color: #B48A5A !important;
+          border-color: rgba(180, 138, 90, 0.3) !important;
+          transform: scale(1.03) !important;
+        }
+
+        /* Tablet Drawer Width */
+        @media (max-width: 1024px) {
+          .luxury-search-drawer-container {
+            width: 85% !important; /* Adjusted from 90% */
+          }
+        }
+
+        /* Mobile Drawer Stacking */
+        @media (max-width: 768px) {
+          .luxury-search-drawer-container {
+            width: 92% !important;
+            top: 80px !important;
+          }
+
+          .luxury-search-drawer-panel {
+            height: auto;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 14px;
+            border-radius: 18px;
+            gap: 12px;
+          }
+
+          .luxury-search-input-wrapper {
+            padding-left: 0;
+          }
+
+          .luxury-search-input {
+            font-size: 15px !important;
+            padding-left: 8px !important;
+          }
+
+          .luxury-search-input::placeholder {
+            font-size: 14px !important;
+          }
+
+          .luxury-search-btn {
+            height: 42px;
+            flex: 1;
+            border-radius: 12px;
+          }
+
+          .luxury-search-close-btn {
+            height: 42px;
+            width: 42px;
+            border-radius: 12px;
+          }
+        }
+
         .nav-link {
           font-size: 0.8rem;
           font-weight: 500;

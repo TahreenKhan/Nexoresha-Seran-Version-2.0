@@ -600,4 +600,22 @@ label {
   transform: scaleX(1.06);
 }
 
+/* Premium Floating Search Component Styles */
+@keyframes floatingSearchIdle {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.luxury-search-float {
+  animation: floatingSearchIdle 6s ease-in-out infinite;
+}
+
+
 
