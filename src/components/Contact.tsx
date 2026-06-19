@@ -20,20 +20,7 @@ const ConciergeCard: React.FC<{
         borderColor: 'rgba(185, 145, 95, 0.3)', 
         boxShadow: '0 12px 30px rgba(58, 46, 37, 0.08)' 
       }}
-      style={{
-        backgroundColor: 'rgba(252, 248, 242, 0.65)',
-        border: '1px solid rgba(185, 145, 95, 0.12)',
-        borderRadius: '20px',
-        padding: '1.5rem 1.5rem 1.5rem 1.75rem',
-        display: 'flex',
-        gap: '1.25rem',
-        alignItems: 'flex-start',
-        boxShadow: '0 8px 24px rgba(58, 46, 37, 0.03)',
-        transition: 'border-color 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease',
-        cursor: 'default',
-        position: 'relative',
-        overflow: 'hidden'
-      }}
+      className="concierge-card"
     >
       {/* Luxury Gold-to-Bronze Accent Strip */}
       <div 
@@ -85,6 +72,8 @@ const ConciergeCard: React.FC<{
           marginTop: '0.35rem', 
           lineHeight: '1.5', 
           whiteSpace: 'pre-line',
+          wordBreak: 'break-word',
+          overflowWrap: 'break-word',
           margin: 0
         }}>
           {value}
@@ -122,8 +111,8 @@ export const Contact: React.FC = () => {
   return (
     <section 
       id="contact" 
+      className="contact-section"
       style={{
-        padding: '9rem 0 8.5rem 0',
         backgroundColor: '#F2ECE2',
         borderBottom: '1px solid var(--border-color)',
         overflow: 'hidden'
@@ -148,21 +137,13 @@ export const Contact: React.FC = () => {
         </div>
 
         {/* Form & Info Flex Grid */}
-        <div 
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.45fr',
-            gap: '5.5rem',
-            alignItems: 'start'
-          }}
-          className="contact-grid"
-        >
+        <div className="contact-grid">
           {/* Left Column: Contact Details */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
             <div>
               <h3 style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: '1.65rem',
+                fontSize: 'clamp(1.35rem, 4.5vw, 1.65rem)',
                 color: 'var(--text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
@@ -245,8 +226,6 @@ export const Contact: React.FC = () => {
               }}
               style={{
                 border: '1px solid rgba(212, 178, 122, 0.20)',
-                borderRadius: '28px',
-                padding: '3.5rem',
                 backgroundColor: 'rgba(252, 248, 242, 0.72)',
                 backdropFilter: 'blur(12px)',
                 WebkitBackdropFilter: 'blur(12px)',
@@ -289,7 +268,7 @@ export const Contact: React.FC = () => {
               />
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'relative', zIndex: 2 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }} className="form-row-2">
+              <div className="form-row-2">
                 <div>
                   <label htmlFor="con-name">Full Name *</label>
                   <input 
@@ -318,7 +297,7 @@ export const Contact: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }} className="form-row-2">
+              <div className="form-row-2">
                 <div>
                   <label htmlFor="con-phone">Phone Number</label>
                   <input 
@@ -386,6 +365,43 @@ export const Contact: React.FC = () => {
       </div>
 
       <style>{`
+        .contact-section {
+          padding: 9rem 0 8.5rem 0;
+        }
+
+        .contact-grid {
+          display: grid;
+          grid-template-columns: 1fr 1.45fr;
+          gap: 5.5rem;
+          align-items: start;
+        }
+
+        .concierge-card {
+          background-color: rgba(252, 248, 242, 0.65);
+          border: 1px solid rgba(185, 145, 95, 0.12);
+          border-radius: 20px;
+          padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+          display: flex;
+          gap: 1.25rem;
+          align-items: flex-start;
+          box-shadow: 0 8px 24px rgba(58, 46, 37, 0.03);
+          transition: border-color 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+          cursor: default;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .contact-form-card {
+          padding: 3.5rem;
+          border-radius: 28px;
+        }
+
+        .form-row-2 {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1.5rem;
+        }
+
         .luxury-contact-input {
           background-color: rgba(255, 255, 255, 0.5) !important;
           border: 1px solid rgba(185, 145, 95, 0.15) !important;
@@ -455,16 +471,51 @@ export const Contact: React.FC = () => {
         @media (max-width: 992px) {
           .contact-grid {
             grid-template-columns: 1fr !important;
-            gap: 4rem !important;
+            gap: 3.5rem !important;
           }
         }
-        @media (max-width: 576px) {
+
+        @media (max-width: 768px) {
+          .contact-section {
+            padding: 4.5rem 0 4rem 0 !important;
+          }
+          .contact-grid {
+            gap: 2.5rem !important;
+          }
           .contact-form-card {
-            padding: 2rem 1.5rem !important;
+            padding: 2.5rem 2rem !important;
+            border-radius: 24px !important;
           }
           .form-row-2 {
             grid-template-columns: 1fr !important;
-            gap: 1.5rem !important;
+          }
+        }
+
+        @media (max-width: 576px) {
+          .contact-form-card {
+            padding: 2rem 1.5rem !important;
+            border-radius: 20px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .contact-grid {
+            gap: 2rem !important;
+          }
+          .concierge-card {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.75rem !important;
+            padding: 1.25rem !important;
+          }
+          .contact-form-card {
+            padding: 1.75rem 1.25rem !important;
+          }
+          .btn-luxury-submit {
+            padding: 0.95rem 2rem !important;
+            font-size: 0.75rem !important;
+            letter-spacing: 0.15em !important;
+            border-radius: 16px !important;
           }
         }
       `}</style>

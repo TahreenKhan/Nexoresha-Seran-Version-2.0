@@ -82,7 +82,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         variants={itemVariants}
         style={{
           fontFamily: 'var(--font-serif)',
-          fontSize: '2.5rem',
+          fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
           color: 'var(--text-primary)',
           textTransform: 'uppercase',
           letterSpacing: '0.06em',
