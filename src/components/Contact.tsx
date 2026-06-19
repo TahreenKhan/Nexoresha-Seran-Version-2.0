@@ -183,11 +183,26 @@ export const Contact: React.FC = () => {
 
             {/* Concierge Info Items */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <ConciergeCard 
-                icon={<MessageSquare size={20} strokeWidth={1.5} />}
-                title="WhatsApp Concierge"
-                value={contactInfo.phone}
-              />
+              {homepageContent.socialMedia?.whatsappUrl ? (
+                <a 
+                  href={homepageContent.socialMedia.whatsappUrl.startsWith('http') ? homepageContent.socialMedia.whatsappUrl : `https://wa.me/${homepageContent.socialMedia.whatsappUrl.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ textDecoration: 'none', display: 'block' }}
+                >
+                  <ConciergeCard 
+                    icon={<MessageSquare size={20} strokeWidth={1.5} />}
+                    title="WhatsApp Concierge"
+                    value={contactInfo.phone}
+                  />
+                </a>
+              ) : (
+                <ConciergeCard 
+                  icon={<MessageSquare size={20} strokeWidth={1.5} />}
+                  title="WhatsApp Concierge"
+                  value={contactInfo.phone}
+                />
+              )}
               <ConciergeCard 
                 icon={<Mail size={20} strokeWidth={1.5} />}
                 title="Direct Email"

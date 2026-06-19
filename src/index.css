@@ -617,5 +617,36 @@ label {
   animation: floatingSearchIdle 6s ease-in-out infinite;
 }
 
-
-
+/* Announcement Bar Responsive Styles */
+.announcement-bar-container {
+  padding: 0.35rem 2rem;
+  min-height: 26px;
+}
+.announcement-bar-text {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+.announcement-bar-message {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80vw;
+}
+@media (max-width: 768px) {
+  .announcement-bar-container {
+    padding: 0.2rem 1.5rem !important;
+    min-height: 22px !important;
+  }
+  .announcement-bar-text {
+    font-size: 0.55rem !important;
+    letter-spacing: 0.08em !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .announcement-bar-message {
+    max-width: calc(100vw - 70px) !important;
+  }
+}

@@ -4,7 +4,7 @@ import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, cartTotal, setCartOpen, updateQuantity } = useApp();
+  const { cart, cartTotal, setCartOpen, updateQuantity, homepageContent } = useApp();
 
   const handleWhatsAppOrder = () => {
     if (cart.length === 0) return;
@@ -19,9 +19,12 @@ export const CartDrawer: React.FC = () => {
     message += `*Total Order Value:* ₹${cartTotal.toLocaleString('en-IN')}\n\n`;
     message += `Please confirm my order and connect me with a concierge consultant. Thank you!`;
 
+    const whatsappVal = homepageContent?.socialMedia?.whatsappUrl || '919999999999';
+    const cleanNumber = whatsappVal.replace(/^(https:\/\/)?(www\.)?wa\.me\//, '').replace(/[^0-9]/g, '');
+    const targetNumber = cleanNumber || '919999999999';
+
     const encodedText = encodeURIComponent(message);
-    const whatsappNumber = '919999999999'; // Boutique line
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
+    window.open(`https://wa.me/${targetNumber}?text=${encodedText}`, '_blank');
   };
 
   return (
@@ -337,16 +340,9 @@ export const CartDrawer: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <button 
                 onClick={handleWhatsAppOrder}
-                className="luxury-concierge-btn"
-              >
-                ORDER VIA CONCIERGE
-              </button>
-              
-              <button 
-                onClick={() => alert('Opening your bespoke direct direct checkout gateway...')}
                 className="luxury-checkout-btn"
               >
-                CHECKOUT SECURELY
+                ORDER VIA WHATSAPP CONCIERGE
               </button>
             </div>
           </div>

@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
               <div className="luxury-social-icons">
                 {homepageContent.socialMedia.whatsappEnabled && homepageContent.socialMedia.whatsappUrl && (
                   <a 
-                    href={homepageContent.socialMedia.whatsappUrl} 
+                    href={homepageContent.socialMedia.whatsappUrl.startsWith('http') ? homepageContent.socialMedia.whatsappUrl : `https://wa.me/${homepageContent.socialMedia.whatsappUrl.replace(/[^0-9]/g, '')}`} 
                     target="_blank" 
                     rel="noopener noreferrer" 
                     className="luxury-social-btn"
@@ -155,7 +155,21 @@ export const Footer: React.FC = () => {
                 <strong style={{ color: 'var(--text-primary)' }}>Email:</strong> {contactInfo.email}
               </p>
               <p>
-                <strong style={{ color: 'var(--text-primary)' }}>WhatsApp Concierge:</strong> {contactInfo.phone}
+                <strong style={{ color: 'var(--text-primary)' }}>WhatsApp Concierge:</strong>{' '}
+                {homepageContent.socialMedia?.whatsappUrl ? (
+                  <a 
+                    href={homepageContent.socialMedia.whatsappUrl.startsWith('http') ? homepageContent.socialMedia.whatsappUrl : `https://wa.me/${homepageContent.socialMedia.whatsappUrl.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.2s' }}
+                    onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent-color)'}
+                    onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
+                  >
+                    {contactInfo.phone}
+                  </a>
+                ) : (
+                  contactInfo.phone
+                )}
               </p>
             </div>
           </div>

@@ -330,6 +330,7 @@ export const AdminDashboard: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Modals / Forms States
   const [isProductModalOpen, setProductModalOpen] = useState(false);
@@ -696,7 +697,7 @@ export const AdminDashboard: React.FC = () => {
         top: '80px',
         height: 'calc(100vh - 80px)',
         zIndex: 10
-      }} className="admin-sidebar">
+      }} className={`admin-sidebar ${mobileMenuOpen ? 'admin-sidebar-open' : 'admin-sidebar-closed'}`}>
         <div style={{ marginBottom: '2.5rem', paddingLeft: '0.5rem' }}>
           <span style={{ fontSize: '0.65rem', letterSpacing: '0.2em', color: 'var(--accent-color)', fontWeight: 600, textTransform: 'uppercase' }}>
             Maison CMS Studio
@@ -819,6 +820,44 @@ export const AdminDashboard: React.FC = () => {
           <LogOut size={16} strokeWidth={1.5} style={{ color: '#D32F2F' }} />
           <span>LOGOUT</span>
         </button>
+
+        {/* Toggle Slider Handle (Only visible on mobile) */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="admin-sidebar-toggle-handle"
+          style={{
+            position: 'absolute',
+            top: '120px',
+            right: '-135px',
+            width: '135px',
+            height: '44px',
+            borderRadius: '0 30px 30px 0',
+            backgroundColor: 'rgba(26, 20, 17, 0.96)',
+            border: '1px solid rgba(199, 160, 108, 0.35)',
+            borderLeft: 'none',
+            display: 'none', // Managed by responsive CSS
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: '#E5C59B',
+            boxShadow: '5px 0 15px rgba(0, 0, 0, 0.3)',
+            zIndex: 10000,
+            outline: 'none'
+          }}
+        >
+          <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', paddingLeft: '8px' }}>
+            STUDIO NAV
+          </span>
+          <ChevronRight 
+            size={14} 
+            style={{ 
+              transform: mobileMenuOpen ? 'rotate(180deg)' : 'none', 
+              transition: 'transform 0.3s ease',
+              marginLeft: '4px'
+            }} 
+          />
+        </button>
       </aside>
 
       {/* MAIN CONTENT AREA */}
@@ -834,7 +873,7 @@ export const AdminDashboard: React.FC = () => {
             {/* TAB 1: OVERVIEW */}
             {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   At A Glance
@@ -1104,7 +1143,7 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 2: PRODUCTS */}
         {activeTab === 'products' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   Olfactory Products
@@ -1117,7 +1156,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Products Directory Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}>
               {products.map((p) => (
                 <div
                   key={p.id}
@@ -1252,7 +1291,7 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 3: ORDERS MANAGEMENT */}
         {activeTab === 'orders' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   Orders Management
@@ -1724,8 +1763,8 @@ export const AdminDashboard: React.FC = () => {
                   <div className="collection-img-wrap" style={{ overflow: 'hidden', borderRadius: '8px', border: '2px solid var(--accent-color)', padding: '3px', backgroundColor: '#FFFFFF', flexShrink: 0 }}>
                     <img src={col.image} alt={col.name} style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '4px', transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }} />
                   </div>
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  <div className="collection-info-wrap" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                    <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                       <div>
                         <label style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Collection Name</label>
                         <input
@@ -1846,7 +1885,7 @@ export const AdminDashboard: React.FC = () => {
               );})}
 
               {/* Add Collection form box */}
-              <div style={{
+              <div className="admin-card-responsive" style={{
                 backgroundColor: 'var(--card-bg)',
                 border: '1px dashed var(--accent-color)',
                 padding: '2.5rem',
@@ -1901,7 +1940,7 @@ export const AdminDashboard: React.FC = () => {
                       />
 
                       {cImage ? (
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2rem', width: '100%', pointerEvents: 'none' }}>
+                        <div className="admin-upload-preview" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2rem', width: '100%', pointerEvents: 'none' }}>
                           <img 
                             src={cImage} 
                             alt="Collection Preview" 
@@ -1916,7 +1955,7 @@ export const AdminDashboard: React.FC = () => {
                               boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
                             }} 
                           />
-                          <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.4rem', pointerEvents: 'auto' }}>
+                          <div className="admin-upload-preview-text" style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.4rem', pointerEvents: 'auto' }}>
                             <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--accent-color)' }}>Visual Asset Ready</span>
                             <div style={{ display: 'flex', gap: '1rem' }}>
                               <button
@@ -1981,7 +2020,7 @@ export const AdminDashboard: React.FC = () => {
                     </AnimatePresence>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
+                  <div className="admin-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
                     <div>
                       <label style={{ color: 'var(--text-muted)' }}>Collection Name</label>
                       <input
@@ -2058,7 +2097,7 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 6: REVIEWS */}
         {activeTab === 'reviews' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   Review Curation
@@ -2293,7 +2332,7 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 7: ANNOUNCEMENTS */}
         {activeTab === 'announcements' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   Announcements Studio
@@ -2360,7 +2399,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 {/* Live Preview Panel */}
-                <div style={{
+                <div className="admin-card-responsive" style={{
                   backgroundColor: 'var(--card-bg)',
                   border: '1px solid var(--border-color)',
                   padding: '2.5rem',
@@ -2611,7 +2650,7 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 8: SETTINGS */}
         {activeTab === 'settings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
                   Maison Brand Settings
@@ -2754,7 +2793,7 @@ export const AdminDashboard: React.FC = () => {
                     RESET SECTION
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.25rem' }}>
+                <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.25rem' }}>
                   <div>
                     {renderSettingLabelWithReset('Concierge WhatsApp / Phone', () => setContactInfoForm(prev => ({ ...prev, phone: DEFAULTS.contactInfo.phone })))}
                     <input
@@ -2776,7 +2815,7 @@ export const AdminDashboard: React.FC = () => {
                     />
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                   <div>
                     {renderSettingLabelWithReset('Concierge Flagship Address', () => setContactInfoForm(prev => ({ ...prev, address: DEFAULTS.contactInfo.address })))}
                     <input
@@ -2798,7 +2837,7 @@ export const AdminDashboard: React.FC = () => {
                     />
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.25rem' }}>
+                <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.25rem' }}>
                   <div>
                     {renderSettingLabelWithReset('Store Tax / VAT rate (%)', () => setStoreTax(DEFAULTS.storeTax))}
                     <input 
@@ -2853,7 +2892,7 @@ export const AdminDashboard: React.FC = () => {
                     RESET SECTION
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                <div className="admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                   <div>
                     {renderSettingLabelWithReset('Default Courier Partner', () => setCourierPartner(DEFAULTS.delivery.courierPartner))}
                     <input 
@@ -3442,7 +3481,7 @@ export const AdminDashboard: React.FC = () => {
                   <input type="text" value={pNotes} onChange={(e) => setPNotes(e.target.value)} style={{ width: '100%', backgroundColor: '#FFFFFF', borderRadius: '4px' }} className="luxury-input" />
                 </div>
 
-                <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+                <div className="admin-modal-buttons" style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
                   <button type="submit" className="btn-primary" style={{ flex: 1, padding: '1rem', borderRadius: '30px' }}>
                     {editingProduct ? 'SAVE AMENDMENTS' : 'PUBLISH ESSENCE'}
                   </button>
@@ -3736,8 +3775,151 @@ export const AdminDashboard: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Mobile view click-outside backdrop */}
+      {mobileMenuOpen && (
+        <div 
+          className="admin-mobile-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9998,
+            display: 'none'
+          }}
+        />
+      )}
+
       {/* Luxury Style Override declarations */}
       <style>{`
+        @media (max-width: 768px) {
+          .admin-sidebar {
+            position: fixed !important;
+            top: 80px !important;
+            bottom: 0 !important;
+            height: calc(100vh - 80px) !important;
+            z-index: 9999 !important;
+            transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            display: flex !important;
+          }
+          .admin-sidebar-closed {
+            left: -280px !important;
+          }
+          .admin-sidebar-open {
+            left: 0 !important;
+          }
+          .admin-sidebar-toggle-handle {
+            display: flex !important;
+          }
+          .admin-mobile-backdrop {
+            display: block !important;
+          }
+          .admin-main-content {
+            padding: 1.5rem !important;
+          }
+          .admin-stat-cards {
+            grid-template-columns: 1fr !important;
+          }
+          .admin-grid-2,
+          .admin-grid-2-skewed,
+          .admin-grid-3,
+          .admin-grid-social {
+            grid-template-columns: 1fr !important;
+            gap: 1.25rem !important;
+          }
+          .stats-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .admin-order-summary-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 1rem !important;
+          }
+          .admin-order-summary-grid > div:last-child {
+            grid-column: span 2 !important;
+            justify-content: flex-start !important;
+            margin-top: 0.5rem !important;
+          }
+          .admin-order-details-grid {
+            grid-template-columns: 1fr !important;
+            gap: 1.5rem !important;
+          }
+          .admin-order-status-actions {
+            flex-direction: column !important;
+            gap: 1rem !important;
+          }
+          .luxury-collection-card {
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 1.5rem !important;
+            padding: 1.5rem !important;
+          }
+          .collection-info-wrap {
+            width: 100% !important;
+          }
+          .admin-upload-preview {
+            flex-direction: column !important;
+            gap: 1rem !important;
+            text-align: center !important;
+          }
+          .admin-upload-preview-text {
+            align-items: center !important;
+            text-align: center !important;
+          }
+          .luxury-announcement-card {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 1rem !important;
+            padding: 1.25rem !important;
+          }
+          .admin-reviews-sentiment-col {
+            border-left: none !important;
+            padding-left: 0 !important;
+            margin-top: 1.5rem !important;
+          }
+          .admin-card-responsive,
+          .luxury-settings-block {
+            padding: 1.5rem !important;
+          }
+          .luxury-review-card {
+            padding: 1.25rem !important;
+          }
+          .admin-product-modal {
+            padding: 1.5rem 1.25rem !important;
+            max-height: 95vh !important;
+          }
+          .admin-modal-buttons {
+            flex-direction: column !important;
+            gap: 0.75rem !important;
+          }
+          .admin-modal-buttons button {
+            width: 100% !important;
+            margin-left: 0 !important;
+          }
+          .admin-header-row {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1rem !important;
+          }
+          .admin-header-row h2 {
+            font-size: 1.8rem !important;
+          }
+          .admin-header-row p {
+            font-size: 0.8rem !important;
+          }
+          .admin-header-row button {
+            width: 100% !important;
+            justify-content: center !important;
+            margin-top: 0.5rem !important;
+          }
+          h2 {
+            font-size: 1.8rem !important;
+          }
+        }
+
         .admin-sidebar button {
           transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
           border-left: 0px solid transparent !important;

@@ -24,32 +24,33 @@ export const AnnouncementBar: React.FC = () => {
   const current = activeAnnouncements[currentIndex];
 
   return (
-    <div style={{
-      backgroundColor: '#EAE6DF',
-      borderBottom: '1px solid #E2E2DD',
-      padding: '0.6rem 2rem',
-      position: 'relative',
-      zIndex: 100,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '38px',
-      overflow: 'hidden'
-    }}>
-      <div style={{
+    <div 
+      className="announcement-bar-container"
+      style={{
+        backgroundColor: '#EAE6DF',
+        borderBottom: '1px solid #E2E2DD',
+        position: 'relative',
+        zIndex: 100,
         display: 'flex',
         alignItems: 'center',
-        gap: '0.75rem',
-        fontSize: '0.72rem',
-        textTransform: 'uppercase',
-        letterSpacing: '0.15em',
-        color: '#2D2D2D',
-        fontWeight: 500,
-        textAlign: 'center',
-        paddingRight: '2rem',
-        paddingLeft: '2rem'
-      }}>
-        <Megaphone size={12} strokeWidth={2} style={{ color: '#A67C52', flexShrink: 0 }} />
+        justifyContent: 'center',
+        overflow: 'hidden'
+      }}
+    >
+      <div 
+        className="announcement-bar-text"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.75rem',
+          textTransform: 'uppercase',
+          color: '#2D2D2D',
+          fontWeight: 500,
+          textAlign: 'center',
+          whiteSpace: 'nowrap'
+        }}
+      >
+        <Megaphone size={11} strokeWidth={2} style={{ color: '#A67C52', flexShrink: 0 }} />
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
@@ -57,7 +58,7 @@ export const AnnouncementBar: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.4 }}
-            style={{ display: 'inline-block' }}
+            className="announcement-bar-message"
           >
             <span style={{ color: '#A67C52', fontWeight: 600, marginRight: '0.5rem' }}>
               [{current.type}]

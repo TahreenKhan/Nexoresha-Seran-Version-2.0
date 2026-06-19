@@ -451,18 +451,23 @@ export const Navbar: React.FC = () => {
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
         <div className="mobile-menu" style={{
-          position: 'fixed',
-          top: '81px',
+          position: 'absolute',
+          top: '100%',
           left: 0,
           right: 0,
-          bottom: 0,
-          backgroundColor: 'var(--bg-color)',
+          height: 'calc(100vh - 80px)',
+          overflowY: 'auto',
+          backgroundColor: 'rgba(253, 250, 244, 0.96)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
           zIndex: 48,
           padding: '2rem',
           display: 'flex',
           flexDirection: 'column',
           gap: '2rem',
-          animation: 'fadeIn 0.3s ease'
+          animation: 'fadeIn 0.3s ease',
+          borderBottom: '1px solid var(--border-color)',
+          boxShadow: '0 10px 30px rgba(47, 41, 35, 0.08)'
         }}>
           {isAdmin && (
             <a 
