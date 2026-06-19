@@ -17,6 +17,18 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({ perfum
   const [imgParallax, setImgParallax] = useState({ x: 0, y: 0 });
   const leftPanelRef = useRef<HTMLDivElement>(null);
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
   const favorited = isInWishlist(perfume.id);
 
   // Dynamic luxury sizing pricing formula

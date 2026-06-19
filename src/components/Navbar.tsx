@@ -9,11 +9,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 
 export const Navbar: React.FC = () => {
-  const { cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, isAdmin, logoutAdmin, user } = useApp();
+  const { 
+    cartCount, setCartOpen, currentRoute, navigateTo, searchQuery, setSearchQuery, 
+    isAdmin, logoutAdmin, user, isLoginModalOpen, setLoginModalOpen 
+  } = useApp();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isProfileOpen, setProfileOpen] = useState(false);
-  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [isTrackingModalOpen, setTrackingModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchInputFocused, setSearchInputFocused] = useState(false);
@@ -407,6 +409,13 @@ export const Navbar: React.FC = () => {
                       <span className="luxury-row-arrow">→</span>
                     </div>
                     <div 
+                      onClick={() => { setProfileOpen(false); navigateTo('/profile'); }}
+                      className="luxury-profile-row"
+                    >
+                      <span>My Profile</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                    <div 
                       onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
                       className="luxury-profile-row"
                     >
@@ -424,13 +433,22 @@ export const Navbar: React.FC = () => {
                 ) : (
                   <>
                     {user ? (
-                      <div 
-                        onClick={() => { setProfileOpen(false); logoutAdmin(); }}
-                        className="luxury-profile-row luxury-logout-row"
-                      >
-                        <span>Logout</span>
-                        <span className="luxury-row-arrow">→</span>
-                      </div>
+                      <>
+                        <div 
+                          onClick={() => { setProfileOpen(false); navigateTo('/profile'); }}
+                          className="luxury-profile-row"
+                        >
+                          <span>My Profile</span>
+                          <span className="luxury-row-arrow">→</span>
+                        </div>
+                        <div 
+                          onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                          className="luxury-profile-row luxury-logout-row"
+                        >
+                          <span>Logout</span>
+                          <span className="luxury-row-arrow">→</span>
+                        </div>
+                      </>
                     ) : (
                       <div 
                         onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}

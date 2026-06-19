@@ -6,6 +6,18 @@ import { motion } from 'framer-motion';
 export const CartDrawer: React.FC = () => {
   const { cart, cartTotal, setCartOpen, updateQuantity, homepageContent } = useApp();
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCartOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setCartOpen]);
+
   const handleWhatsAppOrder = () => {
     if (cart.length === 0) return;
 

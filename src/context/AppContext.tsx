@@ -6,6 +6,11 @@ export interface UserProfile {
   email: string;
   name?: string;
   avatarUrl?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  zipCode?: string;
+  password?: string;
 }
 
 
@@ -156,6 +161,16 @@ interface AppContextType {
   
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+
+  isLoginModalOpen: boolean;
+  setLoginModalOpen: (open: boolean) => void;
+  updateUserProfile: (profileData: Partial<UserProfile>) => void;
+  loginMember: (email: string, name: string) => void;
+  registerUser: (email: string, password: string, name: string, phone: string) => Promise<boolean>;
+  loginUser: (email: string, password: string) => Promise<boolean>;
+  verifyOtpCode: (email: string, token: string) => Promise<boolean>;
+  resendOtpCode: (email: string) => Promise<boolean>;
+
 
   // Admin access state
   isAdmin: boolean;
@@ -453,6 +468,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Global Search
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Login Modal state
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+
   // Admin access state
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     return localStorage.getItem('seran_is_admin') === 'true';
@@ -461,6 +479,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [user, setUser] = useState<UserProfile | null>(() => {
     const stored = localStorage.getItem('seran_user');
     return stored ? JSON.parse(stored) : null;
+  });
+
+  const [registeredUsers, setRegisteredUsers] = useState<UserProfile[]>(() => {
+    const stored = localStorage.getItem('seran_registered_users');
+    return stored ? JSON.parse(stored) : [];
   });
 
   // Products CRUD State
@@ -551,8 +574,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (u) {
         setUser({
           email: u.email || '',
-          name: u.user_metadata?.full_name,
-          avatarUrl: u.user_metadata?.avatar_url
+          name: u.user_metadata?.full_name || u.user_metadata?.name || 'Valued Collector',
+          avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture,
+          phone: u.user_metadata?.phone || u.phone || '',
+          address: u.user_metadata?.address || '',
+          city: u.user_metadata?.city || '',
+          zipCode: u.user_metadata?.zipCode || ''
         });
         if (u.email === adminEmail) {
           setIsAdmin(true);
@@ -570,8 +597,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (u) {
         setUser({
           email: u.email || '',
-          name: u.user_metadata?.full_name,
-          avatarUrl: u.user_metadata?.avatar_url
+          name: u.user_metadata?.full_name || u.user_metadata?.name || 'Valued Collector',
+          avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture,
+          phone: u.user_metadata?.phone || u.phone || '',
+          address: u.user_metadata?.address || '',
+          city: u.user_metadata?.city || '',
+          zipCode: u.user_metadata?.zipCode || ''
         });
         if (u.email === adminEmail) {
           setIsAdmin(true);
@@ -640,7 +671,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      setCurrentRoute((path === '/products' || path === '/admin') ? path : '/');
+      setCurrentRoute((path === '/products' || path === '/admin' || path === '/profile') ? path : '/');
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -648,7 +679,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const navigateTo = (route: string) => {
-    const target = (route === '/products' || route === '/admin') ? route : '/';
+    const target = (route === '/products' || route === '/admin' || route === '/profile') ? route : '/';
     setCurrentRoute(target);
     window.history.pushState({}, '', target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -768,11 +799,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Admin access handlers
   const loginAdmin = async (email: string, password: string): Promise<boolean> => {
-    // Check local admin credentials override first (so admin@nexoresha.com / admin123 works immediately)
-    if (email === 'admin@nexoresha.com' && password === 'admin123') {
+    // Check local admin credentials override first (so admin credentials managed from .env work)
+    const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
+    const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
+    if (email === adminEmail && password === adminPassword) {
       setIsAdmin(true);
       setUser({
-        email: 'admin@nexoresha.com',
+        email: adminEmail,
         name: 'Maison Admin'
       });
       return true;
@@ -825,7 +858,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         console.error('Google OAuth sign-in error:', error.message);
       }
     } else {
-      alert('Supabase is not configured yet. Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.');
+      // Offline fallback: login a mock user with a Google account profile photo from Unsplash
+      setIsAdmin(false);
+      setUser({
+        email: 'collector@gmail.com',
+        name: 'Maison Collector (Google)',
+        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+        phone: '+91 98765 43210',
+        address: '12 Rue de la Paix',
+        city: 'Paris',
+        zipCode: '75002'
+      });
     }
   };
 
@@ -1020,6 +1063,193 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const updateUserProfile = (profileData: Partial<UserProfile>) => {
+    setUser(prev => {
+      if (!prev) return null;
+      const updatedUser = { ...prev, ...profileData };
+      
+      // Update in registeredUsers list too
+      const updatedList = registeredUsers.map(u => 
+        u.email.toLowerCase() === prev.email.toLowerCase() ? { ...u, ...profileData } : u
+      );
+      setRegisteredUsers(updatedList);
+      localStorage.setItem('seran_registered_users', JSON.stringify(updatedList));
+
+      if (isSupabaseConfigured()) {
+        const supabaseData: any = {};
+        if (profileData.name !== undefined) supabaseData.full_name = profileData.name;
+        if (profileData.phone !== undefined) supabaseData.phone = profileData.phone;
+        if (profileData.address !== undefined) supabaseData.address = profileData.address;
+        if (profileData.city !== undefined) supabaseData.city = profileData.city;
+        if (profileData.zipCode !== undefined) supabaseData.zipCode = profileData.zipCode;
+
+        supabase.auth.updateUser({
+          data: supabaseData
+        }).then(({ error }) => {
+          if (error) console.error('Error updating user metadata in Supabase:', error);
+        });
+      }
+      
+      return updatedUser;
+    });
+  };
+
+  const loginMember = (email: string, name: string) => {
+    setIsAdmin(false);
+    setUser({
+      email,
+      name: name || 'Valued Collector',
+      phone: '',
+      address: '',
+      city: '',
+      zipCode: ''
+    });
+  };
+
+  const registerUser = async (email: string, password: string, name: string, phone: string): Promise<boolean> => {
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name,
+            phone: phone
+          },
+          emailRedirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        console.error('Supabase Sign Up error:', error);
+        let message = error.message;
+        if (!message || message === '{}') {
+          if (error.status === 500) {
+            message = 'Supabase SMTP/Email service error: "Error sending confirmation email". Please configure SMTP in your Supabase Project Settings (Auth > Email Templates > Confirm signup) or verify SMTP credentials.';
+          } else if (error.status === 429) {
+            message = 'Signup limit exceeded. Supabase only allows 3 confirmation emails per hour on the default plan. Please wait or use a different email.';
+          } else {
+            message = `Registration failed (status: ${error.status || 'unknown'}).`;
+          }
+        }
+        throw new Error(message);
+      }
+      return true;
+    } else {
+      // Offline mode check and registration (registration finishes on verifyOtpCode in offline mode)
+      const exists = registeredUsers.some(u => u.email.toLowerCase() === email.toLowerCase());
+      if (exists) return false;
+      
+      // We will perform the actual local storage save call inside verifyOtpCode or here depending on OTP flow.
+      // In offline mode, the signup modal calls registerUser only after mock OTP matches.
+      const newUser: UserProfile = {
+        email,
+        name,
+        phone,
+        password,
+        address: '',
+        city: '',
+        zipCode: ''
+      };
+      
+      const updatedList = [...registeredUsers, newUser];
+      setRegisteredUsers(updatedList);
+      localStorage.setItem('seran_registered_users', JSON.stringify(updatedList));
+      
+      setUser(newUser);
+      setIsAdmin(false);
+      return true;
+    }
+  };
+
+  const verifyOtpCode = async (email: string, token: string): Promise<boolean> => {
+    if (isSupabaseConfigured()) {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email,
+        token,
+        type: 'signup'
+      });
+      if (error) {
+        console.error('Supabase OTP verification error:', error);
+        let message = error.message;
+        if (!message || message === '{}') {
+          message = 'Verification failed. The code might be incorrect or expired.';
+        }
+        throw new Error(message);
+      }
+      return !!data.user;
+    }
+    return true;
+  };
+
+  const resendOtpCode = async (email: string): Promise<boolean> => {
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        console.error('Supabase OTP resend error:', error);
+        let message = error.message;
+        if (!message || message === '{}') {
+          if (error.status === 429) {
+            message = 'Resend rate limit exceeded. Please wait a while before requesting again.';
+          } else {
+            message = 'Failed to resend confirmation email.';
+          }
+        }
+        throw new Error(message);
+      }
+      return true;
+    }
+    return true;
+  };
+
+  const loginUser = async (email: string, password: string): Promise<boolean> => {
+    // 1. Check if Admin email & password match from environment
+    const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@nexoresha.com';
+    const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
+    
+    if (email.toLowerCase() === adminEmail.toLowerCase() && password === adminPassword) {
+      setIsAdmin(true);
+      setUser({
+        email: adminEmail,
+        name: 'Maison Admin'
+      });
+      return true;
+    }
+
+    if (isSupabaseConfigured()) {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        console.error('Supabase Login error:', error);
+        let message = error.message;
+        if (!message || message === '{}') {
+          message = 'Invalid email or password.';
+        }
+        throw new Error(message);
+      }
+      return true;
+    }
+
+    // 2. Check if normal registered user
+    const found = registeredUsers.find(
+      u => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+    );
+    if (found) {
+      setIsAdmin(false);
+      setUser(found);
+      return true;
+    }
+    return false;
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -1045,6 +1275,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         navigateTo,
         searchQuery,
         setSearchQuery,
+        isLoginModalOpen,
+        setLoginModalOpen,
+        updateUserProfile,
+        loginMember,
+        registerUser,
+        loginUser,
+        verifyOtpCode,
+        resendOtpCode,
+
         isAdmin,
         user,
         loginAdmin,

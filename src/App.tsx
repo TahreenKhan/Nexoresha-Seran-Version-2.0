@@ -6,6 +6,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { Home } from './pages/Home';
 import { Products } from './pages/Products';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { Profile } from './pages/Profile';
 import { ProductDetailsModal } from './components/ProductDetailsModal';
 import type { Perfume } from './data/perfumes';
 import { AnimatePresence } from 'framer-motion';
@@ -28,6 +29,8 @@ const MainAppContent: React.FC = () => {
       <div style={{ flex: 1 }}>
         {currentRoute === '/admin' ? (
           <AdminDashboard />
+        ) : currentRoute === '/profile' ? (
+          <Profile />
         ) : currentRoute === '/products' ? (
           <Products onViewDetails={setActivePerfume} />
         ) : (
