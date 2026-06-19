@@ -94,6 +94,15 @@ export interface FooterContentData {
   aboutText: string;
 }
 
+export interface SocialMediaData {
+  whatsappUrl: string;
+  whatsappEnabled: boolean;
+  instagramUrl: string;
+  instagramEnabled: boolean;
+  youtubeUrl: string;
+  youtubeEnabled: boolean;
+}
+
 export interface HomepageContent {
   brandStory: BrandStoryData;
   whyChoose: {
@@ -109,6 +118,7 @@ export interface HomepageContent {
   };
   contactInfo: ContactInfoData;
   footerContent: FooterContentData;
+  socialMedia?: SocialMediaData;
 }
 
 interface AppContextType {
@@ -391,6 +401,14 @@ const INITIAL_HOMEPAGE_CONTENT: HomepageContent = {
   },
   footerContent: {
     aboutText: "A premium, luxury fragrance boutique focused on designing signature oud collections and bespoke perfumes that define presence, elegance, and identity."
+  },
+  socialMedia: {
+    whatsappUrl: "https://wa.me/33142685300",
+    whatsappEnabled: true,
+    instagramUrl: "https://instagram.com/nexoreshaseran",
+    instagramEnabled: true,
+    youtubeUrl: "https://youtube.com/c/nexoreshaseran",
+    youtubeEnabled: true
   }
 };
 
@@ -455,7 +473,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Editable Homepage Content State
   const [homepageContent, setHomepageContent] = useState<HomepageContent>(() => {
     const stored = localStorage.getItem('seran_homepage_content');
-    return stored ? JSON.parse(stored) : INITIAL_HOMEPAGE_CONTENT;
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (!parsed.socialMedia) {
+        parsed.socialMedia = {
+          whatsappUrl: "https://wa.me/33142685300",
+          whatsappEnabled: true,
+          instagramUrl: "https://instagram.com/nexoreshaseran",
+          instagramEnabled: true,
+          youtubeUrl: "https://youtube.com/c/nexoreshaseran",
+          youtubeEnabled: true
+        };
+      }
+      return parsed;
+    }
+    return INITIAL_HOMEPAGE_CONTENT;
   });
 
   // Sync state to localStorage

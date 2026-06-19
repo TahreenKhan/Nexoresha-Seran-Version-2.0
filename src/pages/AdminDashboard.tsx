@@ -212,6 +212,16 @@ export const AdminDashboard: React.FC = () => {
   const [contactInfoForm, setContactInfoForm] = useState({ ...homepageContent.contactInfo });
   const [footerContentForm, setFooterContentForm] = useState({ ...homepageContent.footerContent });
 
+  const defaultSocial = homepageContent.socialMedia || {
+    whatsappUrl: "https://wa.me/33142685300",
+    whatsappEnabled: true,
+    instagramUrl: "https://instagram.com/nexoreshaseran",
+    instagramEnabled: true,
+    youtubeUrl: "https://youtube.com/c/nexoreshaseran",
+    youtubeEnabled: true
+  };
+  const [socialMediaForm, setSocialMediaForm] = useState({ ...defaultSocial });
+
   // Mock Settings States
   const [notifOrderEmail, setNotifOrderEmail] = useState(true);
   const [notifLowStock, setNotifLowStock] = useState(true);
@@ -352,7 +362,8 @@ export const AdminDashboard: React.FC = () => {
       whyChoose: whyChooseForm,
       reviewsHeader: reviewsHeaderForm,
       contactInfo: contactInfoForm,
-      footerContent: footerContentForm
+      footerContent: footerContentForm,
+      socialMedia: socialMediaForm
     });
     
     // Save mock configuration properties
@@ -2172,6 +2183,92 @@ export const AdminDashboard: React.FC = () => {
                     style={{ width: '100%', overflow: 'hidden', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
                     className="luxury-input"
                   />
+                </div>
+              </div>
+
+              {/* SECTION: SOCIAL MEDIA SETTINGS */}
+              <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-color)', padding: '2.5rem', borderRadius: '8px' }} className="luxury-settings-block">
+                <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', color: 'var(--text-primary)' }}>
+                  Social Media Settings
+                </h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  {/* WhatsApp */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                    <div>
+                      <label style={{ color: 'var(--text-muted)' }}>WhatsApp URL</label>
+                      <input
+                        type="text"
+                        value={socialMediaForm.whatsappUrl}
+                        onChange={(e) => setSocialMediaForm({ ...socialMediaForm, whatsappUrl: e.target.value })}
+                        style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
+                        className="luxury-input"
+                        placeholder="e.g. https://wa.me/..."
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
+                        <input 
+                          type="checkbox" 
+                          checked={socialMediaForm.whatsappEnabled}
+                          onChange={(e) => setSocialMediaForm({ ...socialMediaForm, whatsappEnabled: e.target.checked })}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                        />
+                        WhatsApp Icon Visible
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Instagram */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                    <div>
+                      <label style={{ color: 'var(--text-muted)' }}>Instagram URL</label>
+                      <input
+                        type="text"
+                        value={socialMediaForm.instagramUrl}
+                        onChange={(e) => setSocialMediaForm({ ...socialMediaForm, instagramUrl: e.target.value })}
+                        style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
+                        className="luxury-input"
+                        placeholder="e.g. https://instagram.com/..."
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
+                        <input 
+                          type="checkbox" 
+                          checked={socialMediaForm.instagramEnabled}
+                          onChange={(e) => setSocialMediaForm({ ...socialMediaForm, instagramEnabled: e.target.checked })}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                        />
+                        Instagram Icon Visible
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* YouTube */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'center' }}>
+                    <div>
+                      <label style={{ color: 'var(--text-muted)' }}>YouTube URL</label>
+                      <input
+                        type="text"
+                        value={socialMediaForm.youtubeUrl}
+                        onChange={(e) => setSocialMediaForm({ ...socialMediaForm, youtubeUrl: e.target.value })}
+                        style={{ width: '100%', borderRadius: '4px', backgroundColor: '#FFFFFF' }}
+                        className="luxury-input"
+                        placeholder="e.g. https://youtube.com/..."
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textTransform: 'none', letterSpacing: 'normal', fontSize: '0.9rem', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: 0 }}>
+                        <input 
+                          type="checkbox" 
+                          checked={socialMediaForm.youtubeEnabled}
+                          onChange={(e) => setSocialMediaForm({ ...socialMediaForm, youtubeEnabled: e.target.checked })}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-color)' }}
+                        />
+                        YouTube Icon Visible
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
