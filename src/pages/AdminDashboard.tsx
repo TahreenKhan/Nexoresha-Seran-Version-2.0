@@ -1625,7 +1625,7 @@ export const AdminDashboard: React.FC = () => {
                       color: 'var(--text-primary)',
                       flex: 1
                     }}>
-                      "{rev.text}"
+                      "{rev.text || rev.review || ''}"
                     </p>
 
                     {/* Status Pill & Actions */}

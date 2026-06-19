@@ -18,6 +18,9 @@ export interface Review {
   date: string;
   status: 'pending' | 'approved' | 'rejected';
   isPinned: boolean;
+  review?: string;
+  location?: string;
+  fragrance?: string;
 }
 
 export interface PerfumeExtended extends Perfume {
@@ -569,7 +572,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       rating: review.rating,
       text: review.text,
       date: new Date().toISOString().split('T')[0],
-      status: 'pending', // default status for admin approval
+      status: 'approved', // Immediately approved to show in the carousel
       isPinned: false
     };
     setReviews((prev) => [newReview, ...prev]);
