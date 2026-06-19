@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp, type PerfumeExtended, type Order, type Announcement } from '../context/AppContext';
 import { 
   TrendingUp, Package, ShoppingCart, Star, Plus, Edit2, Trash2, Eye, EyeOff, X, 
-  Settings, Volume2, Layers, CreditCard, ChevronRight, Pin
+  Settings, Volume2, Layers, ChevronRight, Pin
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-type Tab = 'overview' | 'products' | 'orders' | 'payments' | 'collections' | 'reviews' | 'announcements' | 'settings';
+type Tab = 'overview' | 'products' | 'orders' | 'collections' | 'reviews' | 'announcements' | 'settings';
 
 // Animated CountUp Helper Component using requestAnimationFrame and easeOutCubic decay
 const CountUp: React.FC<{ to: number; prefix?: string; suffix?: string; duration?: number }> = ({ to, prefix = '', suffix = '', duration = 1200 }) => {
@@ -180,6 +180,7 @@ export const AdminDashboard: React.FC = () => {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
   // Modals / Forms States
   const [isProductModalOpen, setProductModalOpen] = useState(false);
@@ -258,6 +259,30 @@ export const AdminDashboard: React.FC = () => {
   const [cFilter, setCFilter] = useState<'Men' | 'Women' | 'Unisex' | 'Oud' | 'Luxury'>('Men');
   const [cTagline, setCTagline] = useState('');
   const [cDesc, setCDesc] = useState('');
+  const [cImage, setCImage] = useState<string>('');
+  const [cImageError, setCImageError] = useState<string | null>(null);
+  const [isDraggingCollection, setIsDraggingCollection] = useState(false);
+  const collectionFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCollectionImageFile = (file: File) => {
+    const validFormats = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!validFormats.includes(file.type)) {
+      setCImageError('We only accept JPG, PNG, and WEBP formats for our visual presentation.');
+      setCImage('');
+      return;
+    }
+    if (file.size > 5242880) {
+      setCImageError('The image size exceeds our 5MB limit. Please provide a lighter asset.');
+      setCImage('');
+      return;
+    }
+    setCImageError(null);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setCImage(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Interactive Chart Tooltip State
   const [hoveredPoint, setHoveredPoint] = useState<{ x: number; y: number; label: string; value: number } | null>(null);
@@ -343,17 +368,22 @@ export const AdminDashboard: React.FC = () => {
 
   const handleAddCollection = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cName.trim() || !cDesc.trim()) return;
+    if (!cName.trim() || !cDesc.trim() || !cImage) {
+      setCImageError('All fields, including a collection image, are required.');
+      return;
+    }
     addCollection({
       name: cName,
       filterValue: cFilter,
-      image: cFilter === 'Men' ? '/men_perfume.png' : (cFilter === 'Women' ? '/women_perfume.png' : '/signature_perfume.png'),
+      image: cImage,
       tagline: cTagline,
       description: cDesc
     });
     setCName('');
     setCTagline('');
     setCDesc('');
+    setCImage('');
+    setCImageError(null);
   };
 
   const saveSettings = () => {
@@ -497,13 +527,13 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab Links */}
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
-          {(['overview', 'products', 'orders', 'payments', 'collections', 'reviews', 'announcements', 'settings'] as Tab[]).map((tab) => {
-            const label = tab.charAt(0).toUpperCase() + tab.slice(1);
+          {(['overview', 'products', 'orders', 'collections', 'reviews', 'announcements', 'settings'] as Tab[]).map((tab) => {
+            let label = tab.charAt(0).toUpperCase() + tab.slice(1);
+            if (tab === 'orders') label = 'Orders Management';
             const isActive = activeTab === tab;
             let Icon = TrendingUp;
             if (tab === 'products') Icon = Package;
             if (tab === 'orders') Icon = ShoppingCart;
-            if (tab === 'payments') Icon = CreditCard;
             if (tab === 'collections') Icon = Layers;
             if (tab === 'reviews') Icon = Star;
             if (tab === 'announcements') Icon = Volume2;
@@ -997,158 +1027,20 @@ export const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: ORDERS */}
+        {/* TAB 3: ORDERS MANAGEMENT */}
         {activeTab === 'orders' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
-                Transaction Orders
-              </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Track dispatch cycles, logistics steps and customer delivery timelines.</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
+                  Orders Management
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Manage the complete transaction lifecycle from payment verification to white-glove dispatch and delivery.</p>
+              </div>
             </div>
 
-            {/* Horizontal stack of luxury order cards */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              {orders.map((o) => {
-                const orderStages = ['Order Received', 'Processing', 'Packed', 'Dispatched', 'Out For Delivery', 'Delivered'];
-                const currentIdx = orderStages.indexOf(o.status);
-
-                return (
-                  <div
-                    key={o.id}
-                    className="order-luxury-row"
-                  >
-                    {/* Order ID Reference */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>ID Reference</span>
-                      <span style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)', marginTop: '0.25rem' }}>{o.id}</span>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>{o.date}</span>
-                    </div>
-
-                    {/* Customer Profile Info */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Collector</span>
-                      <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>{o.customerName}</span>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>{o.customerEmail}</span>
-                      {o.customerPhone && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{o.customerPhone}</span>}
-                    </div>
-
-                    {/* Cargo Items */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Essences</span>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                        {o.items.map((item, idx) => (
-                          <span key={idx} style={{ fontSize: '0.8rem', color: 'var(--text-primary)' }}>
-                            • {item.name} ({item.size}ml) × {item.quantity}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Subtotal */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Value</span>
-                      <span style={{ fontWeight: 600, color: 'var(--accent-color)', fontSize: '1rem', marginTop: '0.25rem' }}>₹{o.total.toLocaleString('en-IN')}</span>
-                    </div>
-
-                    {/* Milestone Phase Dropdown selector */}
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Milestone Phase</span>
-                      <StatusDropdown
-                        currentStatus={o.status}
-                        onStatusChange={(status) => updateOrderStatus(o.id, status)}
-                        options={['Order Received', 'Processing', 'Packed', 'Dispatched', 'Out For Delivery', 'Delivered', 'Cancelled']}
-                        getStyles={getStatusStyles}
-                      />
-                    </div>
-
-                    {/* Timeline Milestone Visual Strip */}
-                    <div style={{ gridColumn: 'span 5', marginTop: '1rem', borderTop: '1px solid rgba(199, 160, 108, 0.15)', paddingTop: '1.25rem', paddingBottom: '0.5rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', padding: '0 2rem' }}>
-                        {/* The line behind */}
-                        <div style={{
-                          position: 'absolute',
-                          left: '3rem',
-                          right: '3rem',
-                          top: '10px',
-                          height: '2px',
-                          backgroundColor: 'rgba(199, 160, 108, 0.15)',
-                          zIndex: 1
-                        }} />
-                        
-                        {/* Progress Fill Line */}
-                        {currentIdx >= 0 && (
-                          <div style={{
-                            position: 'absolute',
-                            left: '3rem',
-                            width: `calc(${(currentIdx / (orderStages.length - 1)) * 100}% - ${(currentIdx / (orderStages.length - 1)) * 6}rem)`,
-                            top: '10px',
-                            height: '2px',
-                            background: 'linear-gradient(90deg, #C7A06C, #E5C59B)',
-                            zIndex: 1,
-                            transition: 'width 0.5s ease'
-                          }} />
-                        )}
-
-                        {orderStages.map((stage, sIdx) => {
-                          const isCompleted = sIdx <= currentIdx;
-                          const isCurrent = sIdx === currentIdx;
-                          return (
-                            <div key={stage} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 2 }}>
-                              <div style={{
-                                width: '22px',
-                                height: '22px',
-                                borderRadius: '50%',
-                                backgroundColor: isCurrent ? '#1A1411' : (isCompleted ? '#C7A06C' : '#FFFFFF'),
-                                border: isCurrent ? '2px solid #C7A06C' : (isCompleted ? 'none' : '2px solid rgba(199, 160, 108, 0.3)'),
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                boxShadow: isCurrent ? '0 0 10px rgba(199, 160, 108, 0.4)' : 'none',
-                                transition: 'all 0.3s ease'
-                              }}>
-                                {isCompleted && !isCurrent ? (
-                                  <span style={{ color: '#FFFFFF', fontSize: '0.6rem', fontWeight: 600 }}>✓</span>
-                                ) : (
-                                  <div style={{
-                                    width: '6px',
-                                    height: '6px',
-                                    borderRadius: '50%',
-                                    backgroundColor: isCurrent ? '#C7A06C' : 'rgba(199, 160, 108, 0.3)'
-                                  }} />
-                                )}
-                              </div>
-                              <span style={{
-                                fontSize: '0.65rem',
-                                fontWeight: isCurrent ? 600 : 500,
-                                color: isCurrent ? 'var(--text-primary)' : 'var(--text-muted)',
-                                marginTop: '0.5rem',
-                                whiteSpace: 'nowrap'
-                              }}>{stage}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: PAYMENTS */}
-        {activeTab === 'payments' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)' }}>
-                Payment Ledger
-              </h2>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Update customer invoice details and transaction statuses.</p>
-            </div>
-
-            {/* Financial Overview Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }} className="stats-grid">
+            {/* Merged Financial Overview Stats */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }} className="stats-grid">
               <div style={{
                 backgroundColor: 'rgba(252, 248, 242, 0.65)',
                 backdropFilter: 'blur(10px)',
@@ -1167,7 +1059,6 @@ export const AdminDashboard: React.FC = () => {
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Successfully captured checkout transactions</p>
               </div>
 
-              {/* Success Ratio Card */}
               <div style={{
                 backgroundColor: 'rgba(252, 248, 242, 0.65)',
                 backdropFilter: 'blur(10px)',
@@ -1190,14 +1081,12 @@ export const AdminDashboard: React.FC = () => {
                     <>
                       <div style={{ position: 'relative', width: '70px', height: '70px', flexShrink: 0 }}>
                         <svg width="70" height="70" viewBox="0 0 36 36" style={{ transform: 'rotate(-90deg)' }}>
-                          {/* Background circle */}
                           <path
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
                             stroke="rgba(199, 160, 108, 0.15)"
                             strokeWidth="3"
                           />
-                          {/* Foreground progress circle */}
                           <path
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
@@ -1257,60 +1146,315 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Payments Card Stack List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {/* Unified Orders Management Dashboard List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {orders.map((o) => {
+                const orderStages = ['Order Received', 'Processing', 'Packed', 'Dispatched', 'Out For Delivery', 'Delivered'];
+                const currentIdx = orderStages.indexOf(o.status);
+                const isExpanded = expandedOrderId === o.id;
+
                 return (
                   <div
                     key={o.id}
                     style={{
                       backgroundColor: 'var(--card-bg)',
                       border: '1px solid var(--border-color)',
-                      borderRadius: '8px',
+                      borderRadius: '16px',
                       padding: '1.5rem 2rem',
-                      display: 'grid',
-                      gridTemplateColumns: '1.2fr 2fr 2.5fr 1.5fr 1.8fr',
-                      alignItems: 'center',
-                      gap: '1.5rem',
-                      transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '1.25rem',
+                      transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+                      boxShadow: isExpanded ? '0 10px 30px rgba(180, 138, 90, 0.08)' : 'none',
+                      borderColor: isExpanded ? 'var(--accent-color)' : 'var(--border-color)'
                     }}
-                    className="payment-luxury-row"
+                    className="order-luxury-row"
                   >
-                    {/* Reference ID */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Reference ID</span>
-                      <span style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)', marginTop: '0.25rem' }}>{o.id}</span>
+                    {/* Header Row (Summary View) */}
+                    <div 
+                      style={{ 
+                        display: 'grid', 
+                        gridTemplateColumns: '1.2fr 1.3fr 2fr 1.2fr 1.3fr 1.5fr 1.5fr', 
+                        alignItems: 'center', 
+                        gap: '1.5rem',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => setExpandedOrderId(isExpanded ? null : o.id)}
+                    >
+                      {/* Order ID */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Order ID</span>
+                        <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginTop: '0.25rem' }}>{o.id}</span>
+                      </div>
+
+                      {/* Date */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Order Date</span>
+                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', marginTop: '0.25rem' }}>{o.date}</span>
+                      </div>
+
+                      {/* Customer Name */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Customer</span>
+                        <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>{o.customerName}</span>
+                      </div>
+
+                      {/* Total Amount */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Amount</span>
+                        <span style={{ fontWeight: 600, color: 'var(--accent-color)', fontSize: '0.95rem', marginTop: '0.25rem' }}>₹{o.total.toLocaleString('en-IN')}</span>
+                      </div>
+
+                      {/* Payment Status */}
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Payment Status</span>
+                        <span style={{
+                          backgroundColor: o.paymentStatus === 'Paid' ? 'rgba(46,125,50,0.06)' : (o.paymentStatus === 'Pending' ? 'rgba(180,138,90,0.06)' : 'rgba(211,47,47,0.06)'),
+                          color: o.paymentStatus === 'Paid' ? '#2E7D32' : (o.paymentStatus === 'Pending' ? 'var(--accent-color)' : '#D32F2F'),
+                          padding: '0.25rem 0.6rem',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          borderRadius: '20px',
+                          border: o.paymentStatus === 'Paid' ? '1px solid rgba(46,125,50,0.2)' : (o.paymentStatus === 'Pending' ? '1px solid rgba(180,138,90,0.2)' : '1px solid rgba(211,47,47,0.2)')
+                        }}>{o.paymentStatus}</span>
+                      </div>
+
+                      {/* Order Status */}
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Order Status</span>
+                        <span style={{
+                          backgroundColor: getStatusStyles(o.status).bg,
+                          color: getStatusStyles(o.status).color,
+                          padding: '0.25rem 0.6rem',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          borderRadius: '20px',
+                          border: getStatusStyles(o.status).border
+                        }}>{o.status}</span>
+                      </div>
+
+                      {/* Actions */}
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedOrderId(isExpanded ? null : o.id);
+                          }}
+                          style={{
+                            background: 'none',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                            padding: '0.4rem 0.8rem',
+                            fontSize: '0.7rem',
+                            fontWeight: 500,
+                            borderRadius: '30px',
+                            cursor: 'pointer',
+                            transition: 'all 0.25s ease'
+                          }}
+                        >
+                          {isExpanded ? 'Hide Details' : 'View Details'}
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Date */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Date logged</span>
-                      <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', marginTop: '0.25rem' }}>{o.date}</span>
-                    </div>
+                    {/* Expandable Order Details Panel */}
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                          style={{
+                            overflow: 'hidden',
+                            borderTop: '1px solid rgba(199, 160, 108, 0.15)',
+                            paddingTop: '1.5rem',
+                            marginTop: '0.5rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '1.5rem'
+                          }}
+                        >
+                          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '2.5rem' }}>
+                            {/* Invoice Breakdown */}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                              <h5 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', margin: 0 }}>
+                                Private Invoice breakdown
+                              </h5>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                {o.items.map((item, idx) => (
+                                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem' }}>
+                                    <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                                      <img src={item.image} alt={item.name} style={{ width: '40px', height: '40px', objectFit: 'contain', border: '1px solid var(--border-color)', borderRadius: '6px', backgroundColor: '#FFFFFF', padding: '2px' }} />
+                                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{item.name}</span>
+                                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{item.size}ml Flacon</span>
+                                      </div>
+                                    </div>
+                                    <span style={{ color: 'var(--text-muted)' }}>
+                                      {item.quantity} × ₹{item.price.toLocaleString('en-IN')} = <strong style={{ color: 'var(--text-primary)' }}>₹{(item.quantity * item.price).toLocaleString('en-IN')}</strong>
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                              <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '0.75rem', marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.75rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
+                                  <span>Subtotal</span>
+                                  <span>₹{Math.round(o.total / 1.18).toLocaleString('en-IN')}</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
+                                  <span>Maison Tax / VAT (18%)</span>
+                                  <span>₹{Math.round(o.total - (o.total / 1.18)).toLocaleString('en-IN')}</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', borderTop: '1px solid var(--border-color)', paddingTop: '0.5rem', marginTop: '0.25rem' }}>
+                                  <span>Grand Total</span>
+                                  <span style={{ color: 'var(--accent-color)' }}>₹{o.total.toLocaleString('en-IN')}</span>
+                                </div>
+                              </div>
+                            </div>
 
-                    {/* Customer */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Payer</span>
-                      <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>{o.customerName}</span>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{o.customerEmail}</span>
-                    </div>
+                            {/* Customer, Payment & Order controls */}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                              {/* Customer Contact Info */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                <h5 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', margin: 0 }}>
+                                  Collector details
+                                </h5>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-primary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                                  <div><strong style={{ color: 'var(--text-muted)' }}>Name:</strong> {o.customerName}</div>
+                                  <div><strong style={{ color: 'var(--text-muted)' }}>Email:</strong> {o.customerEmail}</div>
+                                  {o.customerPhone && <div><strong style={{ color: 'var(--text-muted)' }}>Phone:</strong> {o.customerPhone}</div>}
+                                  {o.address && (
+                                    <div style={{ marginTop: '0.25rem', lineHeight: '1.4' }}>
+                                      <strong style={{ color: 'var(--text-muted)' }}>Shipping Address:</strong><br />
+                                      <span style={{ color: 'var(--text-primary)' }}>{o.address}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
 
-                    {/* Value */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Amount</span>
-                      <span style={{ fontWeight: 600, color: 'var(--accent-color)', fontSize: '0.95rem', marginTop: '0.25rem' }}>₹{o.total.toLocaleString('en-IN')}</span>
-                    </div>
+                              {/* Transaction info & status edit */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                <h5 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', margin: 0 }}>
+                                  Transaction Ledger
+                                </h5>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.75rem', marginBottom: '0.5rem' }}>
+                                  <div>
+                                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>Payment Method</span>
+                                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Maison Private Card</span>
+                                  </div>
+                                  <div>
+                                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>Transaction ID</span>
+                                    <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'monospace' }}>TXN-{o.id.replace('SERAN-', '')}-PAY</span>
+                                  </div>
+                                </div>
 
-                    {/* Payment status select */}
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Invoice status</span>
-                      <StatusDropdown
-                        currentStatus={o.paymentStatus}
-                        onStatusChange={(status) => updatePaymentStatus(o.id, status as any)}
-                        options={['Pending', 'Paid', 'Refunded', 'Failed']}
-                        getStyles={getPaymentStatusStyles}
-                      />
-                    </div>
+                                <div style={{ display: 'flex', gap: '1rem' }}>
+                                  {/* Update Payment Status */}
+                                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                    <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.3rem' }}>Payment Status</span>
+                                    <StatusDropdown
+                                      currentStatus={o.paymentStatus}
+                                      onStatusChange={(status) => updatePaymentStatus(o.id, status as any)}
+                                      options={['Pending', 'Paid', 'Refunded', 'Failed']}
+                                      getStyles={getPaymentStatusStyles}
+                                    />
+                                  </div>
+
+                                  {/* Update Order Status */}
+                                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                    <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.3rem' }}>Order Milestone</span>
+                                    <StatusDropdown
+                                      currentStatus={o.status}
+                                      onStatusChange={(status) => updateOrderStatus(o.id, status)}
+                                      options={['Order Received', 'Processing', 'Packed', 'Dispatched', 'Out For Delivery', 'Delivered', 'Cancelled']}
+                                      getStyles={getStatusStyles}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Shipping timeline tracker */}
+                          <div style={{ borderTop: '1px solid rgba(199, 160, 108, 0.15)', paddingTop: '1.25rem', marginTop: '0.5rem' }}>
+                            <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', display: 'block', marginBottom: '1.25rem', textAlign: 'center' }}>
+                              Shipping & Delivery Tracker Timeline
+                            </span>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', padding: '0 2rem' }}>
+                              <div style={{
+                                position: 'absolute',
+                                left: '3rem',
+                                right: '3rem',
+                                top: '10px',
+                                height: '2px',
+                                backgroundColor: 'rgba(199, 160, 108, 0.15)',
+                                zIndex: 1
+                              }} />
+                              
+                              {currentIdx >= 0 && (
+                                <div style={{
+                                  position: 'absolute',
+                                  left: '3rem',
+                                  width: `calc(${(currentIdx / (orderStages.length - 1)) * 100}% - ${(currentIdx / (orderStages.length - 1)) * 6}rem)`,
+                                  top: '10px',
+                                  height: '2px',
+                                  background: 'linear-gradient(90deg, #C7A06C, #E5C59B)',
+                                  zIndex: 1,
+                                  transition: 'width 0.5s ease'
+                                }} />
+                              )}
+
+                              {orderStages.map((stage, sIdx) => {
+                                const isCompleted = sIdx <= currentIdx;
+                                const isCurrent = sIdx === currentIdx;
+                                return (
+                                  <div key={stage} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 2 }}>
+                                    <button 
+                                      type="button"
+                                      onClick={() => updateOrderStatus(o.id, stage as any)}
+                                      style={{
+                                        width: '20px',
+                                        height: '20px',
+                                        borderRadius: '50%',
+                                        backgroundColor: isCurrent ? '#1A1411' : (isCompleted ? '#C7A06C' : '#FFFFFF'),
+                                        border: isCurrent ? '2px solid #C7A06C' : (isCompleted ? 'none' : '2px solid rgba(199, 160, 108, 0.3)'),
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        boxShadow: isCurrent ? '0 0 10px rgba(199, 160, 108, 0.4)' : 'none',
+                                        transition: 'all 0.3s ease',
+                                        cursor: 'pointer',
+                                        padding: 0
+                                      }}
+                                    >
+                                      {isCompleted && !isCurrent ? (
+                                        <span style={{ color: '#FFFFFF', fontSize: '0.65rem', fontWeight: 600 }}>✓</span>
+                                      ) : (
+                                        <div style={{
+                                          width: '6px',
+                                          height: '6px',
+                                          borderRadius: '50%',
+                                          backgroundColor: isCurrent ? '#C7A06C' : 'rgba(199, 160, 108, 0.3)'
+                                        }} />
+                                      )}
+                                    </button>
+                                    <span style={{
+                                      fontSize: '0.65rem',
+                                      fontWeight: isCurrent ? 600 : 500,
+                                      color: isCurrent ? 'var(--text-primary)' : 'var(--text-muted)',
+                                      marginTop: '0.5rem',
+                                      whiteSpace: 'nowrap'
+                                    }}>{stage}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -1444,6 +1588,131 @@ export const AdminDashboard: React.FC = () => {
                   Create New Collection
                 </h4>
                 <form onSubmit={handleAddCollection} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  {/* Collection Image Upload */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <label style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Collection Image *</label>
+                    <div 
+                      onDragOver={(e) => e.preventDefault()}
+                      onDragEnter={(e) => { e.preventDefault(); setIsDraggingCollection(true); }}
+                      onDragLeave={(e) => { e.preventDefault(); setIsDraggingCollection(false); }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsDraggingCollection(false);
+                        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                          handleCollectionImageFile(e.dataTransfer.files[0]);
+                        }
+                      }}
+                      onClick={() => collectionFileInputRef.current?.click()}
+                      style={{
+                        border: isDraggingCollection ? '2px dashed var(--accent-color)' : '2px dashed rgba(180, 138, 90, 0.35)',
+                        borderRadius: '16px',
+                        backgroundColor: isDraggingCollection ? 'rgba(180, 138, 90, 0.05)' : 'rgba(255, 255, 255, 0.45)',
+                        padding: '2.5rem 1.5rem',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        minHeight: '160px',
+                        transition: 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                        boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.01)'
+                      }}
+                      className="collection-image-upload-zone"
+                    >
+                      <input 
+                        type="file" 
+                        ref={collectionFileInputRef} 
+                        style={{ display: 'none' }} 
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            handleCollectionImageFile(e.target.files[0]);
+                          }
+                        }}
+                      />
+
+                      {cImage ? (
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2rem', width: '100%', pointerEvents: 'none' }}>
+                          <img 
+                            src={cImage} 
+                            alt="Collection Preview" 
+                            style={{ 
+                              width: '100px', 
+                              height: '100px', 
+                              objectFit: 'cover', 
+                              borderRadius: '8px', 
+                              border: '1px solid var(--accent-color)', 
+                              padding: '2px', 
+                              backgroundColor: '#FFFFFF',
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+                            }} 
+                          />
+                          <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.4rem', pointerEvents: 'auto' }}>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--accent-color)' }}>Visual Asset Ready</span>
+                            <div style={{ display: 'flex', gap: '1rem' }}>
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); collectionFileInputRef.current?.click(); }}
+                                style={{ background: 'none', border: 'none', borderBottom: '1px solid var(--accent-color)', color: 'var(--accent-color)', padding: 0, fontSize: '0.7rem', cursor: 'pointer', fontWeight: 600 }}
+                              >
+                                Replace Image
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); setCImage(''); setCImageError(null); }}
+                                style={{ background: 'none', border: 'none', borderBottom: '1px solid #D32F2F', color: '#D32F2F', padding: 0, fontSize: '0.7rem', cursor: 'pointer', fontWeight: 600 }}
+                              >
+                                Remove Image
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', pointerEvents: 'none' }}>
+                          <svg viewBox="0 0 24 24" width="32" height="32" stroke="var(--accent-color)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'transform 0.3s ease' }} className="upload-svg">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                          </svg>
+                          <div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-primary)', display: 'block' }}>
+                              Drop image here or click to upload
+                            </span>
+                            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
+                              Supported formats: JPG, PNG, WEBP (Max 5MB)
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <AnimatePresence>
+                      {cImageError && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          style={{
+                            color: '#D32F2F',
+                            fontSize: '0.75rem',
+                            fontWeight: 500,
+                            backgroundColor: 'rgba(211, 47, 47, 0.04)',
+                            border: '1px solid rgba(211, 47, 47, 0.15)',
+                            padding: '0.5rem 1rem',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            marginTop: '0.25rem'
+                          }}
+                        >
+                          <span>⚠️</span> {cImageError}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
                     <div>
                       <label style={{ color: 'var(--text-muted)' }}>Collection Name</label>
@@ -1497,7 +1766,19 @@ export const AdminDashboard: React.FC = () => {
                       className="luxury-input"
                     />
                   </div>
-                  <button type="submit" className="btn-primary" style={{ padding: '0.8rem 2.5rem', alignSelf: 'flex-start', fontSize: '0.75rem', borderRadius: '30px' }}>
+                  <button 
+                    type="submit" 
+                    className="btn-primary" 
+                    disabled={!cName.trim() || !cDesc.trim() || !cImage}
+                    style={{ 
+                      padding: '0.8rem 2.5rem', 
+                      alignSelf: 'flex-start', 
+                      fontSize: '0.75rem', 
+                      borderRadius: '30px',
+                      opacity: (!cName.trim() || !cDesc.trim() || !cImage) ? 0.5 : 1,
+                      cursor: (!cName.trim() || !cDesc.trim() || !cImage) ? 'not-allowed' : 'pointer'
+                    }}
+                  >
                     CREATE COLLECTION
                   </button>
                 </form>
