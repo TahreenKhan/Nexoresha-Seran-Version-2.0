@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp, type PerfumeExtended, type Order, type Announcement } from '../context/AppContext';
 import { 
   TrendingUp, Package, ShoppingCart, Star, Plus, Edit2, Trash2, Eye, EyeOff, X, 
@@ -48,34 +49,41 @@ function StatusDropdown<T extends string>({
   getStyles
 }: StatusDropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const [openUpward, setOpenUpward] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, bottom: 0, left: 0, width: 0, openUpward: false });
   const dropdownRef = useRef<HTMLDivElement>(null);
   const st = getStyles(currentStatus);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    if (isOpen && dropdownRef.current) {
+  const updateCoords = () => {
+    if (dropdownRef.current) {
       const rect = dropdownRef.current.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom;
-      if (spaceBelow < 220) {
-        setOpenUpward(true);
-      } else {
-        setOpenUpward(false);
-      }
+      const heightOfDropdown = 220;
+      const openUpward = spaceBelow < heightOfDropdown && rect.top > heightOfDropdown;
+
+      setCoords({
+        top: rect.bottom + 8,
+        bottom: window.innerHeight - rect.top + 8,
+        left: rect.left,
+        width: Math.max(rect.width, 170),
+        openUpward
+      });
     }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      updateCoords();
+      window.addEventListener('scroll', updateCoords, true);
+      window.addEventListener('resize', updateCoords);
+    }
+    return () => {
+      window.removeEventListener('scroll', updateCoords, true);
+      window.removeEventListener('resize', updateCoords);
+    };
   }, [isOpen]);
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', display: 'inline-block' }}>
+    <div ref={dropdownRef} style={{ display: 'inline-block' }}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -106,29 +114,44 @@ function StatusDropdown<T extends string>({
         }}>▼</span>
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: openUpward ? -8 : 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: openUpward ? -8 : 8, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      {isOpen && createPortal(
+        <>
+          {/* Transparent click-outside backdrop */}
+          <div 
             style={{
-              position: 'absolute',
-              top: openUpward ? 'auto' : '120%',
-              bottom: openUpward ? '120%' : 'auto',
+              position: 'fixed',
+              top: 0,
               left: 0,
-              zIndex: 1000,
+              right: 0,
+              bottom: 0,
+              zIndex: 99998,
+              backgroundColor: 'transparent'
+            }}
+            onClick={() => setIsOpen(false)}
+          />
+          <motion.div
+            initial={{ opacity: 0, y: coords.openUpward ? -8 : 8, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: coords.openUpward ? -8 : 8, scale: 0.95 }}
+            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: 'fixed',
+              top: coords.openUpward ? 'auto' : coords.top,
+              bottom: coords.openUpward ? coords.bottom : 'auto',
+              left: coords.left,
+              width: coords.width,
+              zIndex: 99999,
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border-color)',
               borderRadius: '8px',
               padding: '0.4rem',
               minWidth: '170px',
-              boxShadow: '0 10px 25px rgba(47, 41, 35, 0.08)',
+              boxShadow: '0 10px 25px rgba(47, 41, 35, 0.15)',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.2rem'
             }}
+            onClick={(e) => e.stopPropagation()}
           >
             {options.map((opt) => {
               const optSt = getStyles(opt);
@@ -177,8 +200,9 @@ function StatusDropdown<T extends string>({
               );
             })}
           </motion.div>
-        )}
-      </AnimatePresence>
+        </>,
+        document.body
+      )}
     </div>
   );
 }
