@@ -48,6 +48,7 @@ function StatusDropdown<T extends string>({
   getStyles
 }: StatusDropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const st = getStyles(currentStatus);
 
@@ -60,6 +61,18 @@ function StatusDropdown<T extends string>({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (isOpen && dropdownRef.current) {
+      const rect = dropdownRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow < 220) {
+        setOpenUpward(true);
+      } else {
+        setOpenUpward(false);
+      }
+    }
+  }, [isOpen]);
 
   return (
     <div ref={dropdownRef} style={{ position: 'relative', display: 'inline-block' }}>
@@ -96,15 +109,16 @@ function StatusDropdown<T extends string>({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
+            initial={{ opacity: 0, y: openUpward ? -8 : 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            exit={{ opacity: 0, y: openUpward ? -8 : 8, scale: 0.95 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             style={{
               position: 'absolute',
-              top: '120%',
+              top: openUpward ? 'auto' : '120%',
+              bottom: openUpward ? '120%' : 'auto',
               left: 0,
-              zIndex: 100,
+              zIndex: 1000,
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border-color)',
               borderRadius: '8px',
@@ -1262,9 +1276,17 @@ export const AdminDashboard: React.FC = () => {
                     <AnimatePresence initial={false}>
                       {isExpanded && (
                         <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
+                          initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                          animate={{ 
+                            opacity: 1, 
+                            height: 'auto',
+                            transitionEnd: { overflow: 'visible' }
+                          }}
+                          exit={{ 
+                            opacity: 0, 
+                            height: 0,
+                            overflow: 'hidden'
+                          }}
                           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                           style={{
                             overflow: 'hidden',
