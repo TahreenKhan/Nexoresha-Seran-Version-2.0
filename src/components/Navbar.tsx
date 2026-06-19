@@ -20,6 +20,38 @@ export const Navbar: React.FC = () => {
 
   const searchPanelRef = React.useRef<HTMLDivElement>(null);
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
+  
+  const profilePanelRef = React.useRef<HTMLDivElement>(null);
+  const profileButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profilePanelRef.current && 
+        !profilePanelRef.current.contains(event.target as Node) &&
+        profileButtonRef.current &&
+        !profileButtonRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+      }
+    };
+
+    if (isProfileOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProfileOpen]);
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -242,6 +274,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           <button 
+            ref={profileButtonRef}
             onClick={() => setProfileOpen(!isProfileOpen)}
             className="nav-icon-btn"
             title="Profile"
@@ -307,76 +340,108 @@ export const Navbar: React.FC = () => {
       </AnimatePresence>
 
       {/* Profile Modal / Popover */}
-      {isProfileOpen && (
-        <div style={{
-          position: 'absolute',
-          top: '81px',
-          right: '2rem',
-          backgroundColor: 'var(--card-bg)',
-          border: '1px solid var(--border-color)',
-          padding: '1.5rem',
-          width: '280px',
-          zIndex: 49,
-          boxShadow: 'var(--shadow-medium)',
-          animation: 'fadeIn 0.2s ease'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <h4 style={{ fontFamily: 'var(--font-serif)', color: 'var(--text-primary)' }}>{isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}</h4>
-            <button onClick={() => setProfileOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-              <X size={16} />
-            </button>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-            {isAdmin 
-              ? 'Administrator session authenticated.' 
-              : 'Welcome back to the world of Nexoresha Seran.'}
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {isAdmin ? (
-              <>
-                <button 
-                  className="btn-primary" 
-                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
-                  onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
-                >
-                  Admin Dashboard
-                </button>
-                <button 
-                  className="btn-secondary" 
-                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
-                  onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
-                >
-                  Settings
-                </button>
-                <button 
-                  className="btn-secondary" 
-                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem', borderColor: '#D32F2F', color: '#D32F2F' }} 
-                  onClick={() => { setProfileOpen(false); logoutAdmin(); }}
-                >
-                  LOGOUT
-                </button>
-              </>
-            ) : (
-              <>
-                <button 
-                  className="btn-primary" 
-                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
-                  onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
-                >
-                  LOGIN
-                </button>
-                <button 
-                  className="btn-secondary" 
-                  style={{ width: '100%', fontSize: '0.75rem', padding: '0.75rem' }} 
-                  onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
-                >
-                  TRACK ORDER
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {isProfileOpen && (
+          <motion.div
+            ref={profilePanelRef}
+            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: 'absolute',
+              top: '84px',
+              right: '2rem',
+              width: '320px',
+              zIndex: 49,
+              pointerEvents: 'auto'
+            }}
+            className="luxury-profile-dropdown-container"
+          >
+            <div className="luxury-profile-dropdown-panel">
+              {/* Close button */}
+              <button 
+                onClick={() => setProfileOpen(false)}
+                className="luxury-profile-close-btn"
+                title="Close Profile"
+              >
+                <X size={14} />
+              </button>
+
+              {/* Header Section */}
+              <div className="luxury-profile-header">
+                <div className="luxury-avatar-container">
+                  {isAdmin ? (
+                    <span className="luxury-avatar-initials">MA</span>
+                  ) : (
+                    <User size={18} style={{ color: '#B48A5A' }} />
+                  )}
+                </div>
+                <div className="luxury-profile-meta">
+                  <h4 className="luxury-profile-title">
+                    {isAdmin ? 'MAISON ADMIN' : 'MEMBER ACCESS'}
+                  </h4>
+                  <p className="luxury-profile-subtitle">
+                    {isAdmin ? 'Administrator Access' : 'Maison Guest Profile'}
+                  </p>
+                  <span className="luxury-profile-badge">
+                    {isAdmin ? 'VERIFIED ADMIN' : 'MEMBER PORTAL'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="luxury-profile-divider" />
+
+              {/* Menu Items */}
+              <div className="luxury-profile-menu">
+                {isAdmin ? (
+                  <>
+                    <div 
+                      onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
+                      className="luxury-profile-row"
+                    >
+                      <span>Dashboard</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                    <div 
+                      onClick={() => { setProfileOpen(false); navigateTo('/admin'); }}
+                      className="luxury-profile-row"
+                    >
+                      <span>Settings</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                    <div 
+                      onClick={() => { setProfileOpen(false); logoutAdmin(); }}
+                      className="luxury-profile-row luxury-logout-row"
+                    >
+                      <span>Logout</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div 
+                      onClick={() => { setProfileOpen(false); setLoginModalOpen(true); }}
+                      className="luxury-profile-row"
+                    >
+                      <span>Member Login</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                    <div 
+                      onClick={() => { setProfileOpen(false); setTrackingModalOpen(true); }}
+                      className="luxury-profile-row"
+                    >
+                      <span>Track Order</span>
+                      <span className="luxury-row-arrow">→</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
@@ -666,6 +731,184 @@ export const Navbar: React.FC = () => {
           }
           .brand-logo-container {
             gap: 8px !important;
+          }
+        }
+
+        /* Luxury Profile Dropdown Styles */
+        .luxury-profile-dropdown-panel {
+          width: 100%;
+          border-radius: 24px;
+          padding: 1.5rem;
+          background: rgba(253, 250, 244, 0.72) !important;
+          backdrop-filter: blur(24px) !important;
+          -webkit-backdrop-filter: blur(24px) !important;
+          border: 1px solid rgba(180, 138, 90, 0.25) !important;
+          box-shadow: 
+            inset 0 1px 0 rgba(255, 255, 255, 0.55), 
+            0 20px 50px rgba(47, 41, 35, 0.1) !important;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .luxury-profile-close-btn {
+          position: absolute;
+          top: 1rem;
+          right: 1rem;
+          background: none !important;
+          border: none !important;
+          cursor: pointer !important;
+          color: #6E6256 !important;
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease !important;
+        }
+
+        .luxury-profile-close-btn:hover {
+          background: rgba(180, 138, 90, 0.1) !important;
+          color: #B48A5A !important;
+        }
+
+        .luxury-profile-header {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 1.25rem;
+          margin-top: 0.25rem;
+        }
+
+        .luxury-avatar-container {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          border: 1px solid rgba(180, 138, 90, 0.4);
+          background: rgba(255, 255, 255, 0.5);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .luxury-avatar-initials {
+          font-family: var(--font-serif);
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #B48A5A;
+          letter-spacing: 0.05em;
+        }
+
+        .luxury-profile-meta {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+        }
+
+        .luxury-profile-title {
+          font-family: var(--font-serif) !important;
+          font-size: 0.95rem !important;
+          font-weight: 500 !important;
+          color: #2F2923 !important;
+          letter-spacing: 0.05em !important;
+          margin: 0 !important;
+          text-transform: uppercase;
+        }
+
+        .luxury-profile-subtitle {
+          font-family: var(--font-sans) !important;
+          font-size: 0.72rem !important;
+          color: #6E6256 !important;
+          margin: 0 !important;
+        }
+
+        .luxury-profile-badge {
+          display: inline-block;
+          font-family: var(--font-sans);
+          font-size: 0.62rem;
+          font-weight: 600;
+          color: #B48A5A;
+          background: rgba(180, 138, 90, 0.12);
+          border: 1px solid rgba(180, 138, 90, 0.2);
+          border-radius: 6px;
+          padding: 2px 6px;
+          letter-spacing: 0.05em;
+          margin-top: 4px;
+        }
+
+        .luxury-profile-divider {
+          width: 100%;
+          height: 1px;
+          background: rgba(180, 138, 90, 0.15);
+          margin-bottom: 1rem;
+        }
+
+        .luxury-profile-menu {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .luxury-profile-row {
+          width: 100%;
+          height: 44px;
+          border-radius: 12px;
+          padding: 0 1.25rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-family: var(--font-sans);
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: #5C5247 !important;
+          cursor: pointer !important;
+          background: transparent !important;
+          border: 1px solid transparent !important;
+          transition: all 300ms ease !important;
+        }
+
+        .luxury-profile-row:hover {
+          background: rgba(180, 138, 90, 0.14) !important;
+          border-color: rgba(180, 138, 90, 0.22) !important;
+          box-shadow: 0 4px 12px rgba(180, 138, 90, 0.08) !important;
+          color: #12100E !important;
+          transform: translateX(6px) scale(1.02) !important;
+        }
+
+        .luxury-row-arrow {
+          transition: all 300ms ease !important;
+          font-family: system-ui, sans-serif;
+          color: rgba(180, 138, 90, 0.7) !important;
+        }
+
+        .luxury-profile-row:hover .luxury-row-arrow {
+          transform: translateX(6px) !important;
+          color: #B48A5A !important;
+        }
+
+        .luxury-logout-row {
+          color: #A34E36 !important;
+        }
+
+        .luxury-logout-row:hover {
+          background: rgba(163, 78, 54, 0.08) !important;
+          border-color: rgba(163, 78, 54, 0.2) !important;
+          box-shadow: 0 4px 12px rgba(163, 78, 54, 0.06) !important;
+          color: #6C2B1B !important;
+          transform: translateX(6px) scale(1.02) !important;
+        }
+
+        .luxury-logout-row:hover .luxury-row-arrow {
+          color: #A34E36 !important;
+        }
+
+        @media (max-width: 480px) {
+          .luxury-profile-dropdown-container {
+            right: 1rem !important;
+            left: 1rem !important;
+            width: auto !important;
           }
         }
       `}</style>
