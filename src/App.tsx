@@ -12,7 +12,7 @@ import { AnimatePresence } from 'framer-motion';
 import './App.css';
 
 const MainAppContent: React.FC = () => {
-  const { currentRoute } = useApp();
+  const { currentRoute, isCartOpen } = useApp();
   const [activePerfume, setActivePerfume] = useState<Perfume | null>(null);
 
   return (
@@ -38,7 +38,9 @@ const MainAppContent: React.FC = () => {
       <Footer />
 
       {/* Cart Slider Overlay */}
-      <CartDrawer />
+      <AnimatePresence>
+        {isCartOpen && <CartDrawer />}
+      </AnimatePresence>
 
       {/* Inspect Item Details Modal Overlay */}
       <AnimatePresence>
